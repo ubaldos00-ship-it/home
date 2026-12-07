@@ -1,3 +1,5 @@
+<!-- [수정] 2026-12-08 01:54 KST · 작물 식별 퀴즈 하루 1회 제한(기기별 localStorage 'tenarQuizDay', KST 날짜). 시작하면 오늘 사용처리, 자정 지나면 자동 재가능. 숨은 초기화=시작화면 제목 7번 탭→확인→그 기기 잠금해제. ※기기/브라우저 기반이라 데이터삭제·시크릿·다른기기로 우회가능(교육용 억제). 퀴즈 로직 무변경. -->
+<!-- [수정] 2026-12-08 01:45 KST · 작물 식별 퀴즈 작물 추가 — 새 작물 5종(딸기·두릅·마늘·양파·배) CROPS 추가 + 기존 복숭아·자두·매실에 사진 1장씩 추가. quiz_crops 이미지 10개 함께 배포 필요. 그 외 로직 무변경. -->
 <!-- [수정] 2026-12-07 10:11 KST · 게임 이름 변경: 「작물 구별 퀴즈」 → 「작물 식별 퀴즈」(title·시작화면 제목·랭킹 제목 4곳). 그 외 로직 무변경. -->
 <!-- [수정] 2026-10-03 06:31 KST (v233) · 게임센터/홈 버튼 이동을 location.href(히스토리 추가)→"진입처에서 왔으면 history.back, 아니면 location.replace"로 변경. 게임센터에서 뒤로가기 시 게임으로 안 돌아가고 진입처(두당·PDF센터·텐아르)로 복귀. 그 외 무변경. -->
 <!-- [수정] 2026-09-27 KST · 두당 링크 대응: 뒤로가기(‹) 버튼 추가 — 같은 탭이면 history.back, 없으면 game_center.html로. 홈/게임센터 버튼은 게임센터로 이동(텐아르 홈 직행 제거). 뒤로가기 외 로직 무변경. -->
@@ -202,7 +204,7 @@
     <div id="start-screen" class="screen">
         <div class="result-card">
             <div style="font-size:2.4rem;">🌱</div>
-            <h2 style="color:#143820; margin:8px 0 12px;">작물 식별 퀴즈</h2>
+            <h2 id="startTitle" style="color:#143820; margin:8px 0 12px;">작물 식별 퀴즈</h2>
             <p style="color:#666; line-height:1.6; margin-bottom:8px;">
                 사진 속 작물의 이름을<br>
                 <b>4지선다</b>에서 맞히세요!<br><br>
@@ -315,9 +317,9 @@
     const IMG_BASE = 'quiz_crops/';
     const CROPS = [
         // 과수
-        { n:'복숭아',   c:'과수',     f:['복숭아.JPG'] },
-        { n:'자두',     c:'과수',     f:['자두.JPG'] },
-        { n:'매실',     c:'과수',     f:['매실.JPG'] },
+        { n:'복숭아',   c:'과수',     f:['복숭아.JPG','복숭아2.jpg'] },
+        { n:'자두',     c:'과수',     f:['자두.JPG','자두2.jpg'] },
+        { n:'매실',     c:'과수',     f:['매실.JPG','매실3.jpg'] },
         { n:'보리수',   c:'과수',     f:['보리수.JPG'] },
         { n:'비파나무', c:'과수',     f:['비파나무.JPG'] },
         // 과채
@@ -357,6 +359,12 @@
         { n:'방풍',     c:'약용허브', f:['방풍.JPG'] },
         { n:'현삼',     c:'약용허브', f:['현삼.JPG'] },
         { n:'소엽',     c:'약용허브', f:['소엽.JPG'] },
+        // 추가 (2026-12-08)
+        { n:'딸기', c:'과채',     f:['딸기.jpg'] },
+        { n:'두릅', c:'엽채',     f:['두릅.jpg'] },
+        { n:'마늘', c:'뿌리채소', f:['마늘.jpg','마늘2.jpg'] },
+        { n:'양파', c:'뿌리채소', f:['양파.jpg'] },
+        { n:'배',   c:'과수',     f:['배.jpg','배2.jpg'] },
     ];
 
     const TOTAL_Q = 20;
@@ -396,7 +404,20 @@
     const timerBar = document.getElementById('timer-bar');
     const qCur = document.getElementById('q-cur');
 
+    /* ===== 하루 1회 제한 (기기별 localStorage) ===== */
+    const QUIZ_LOCK_KEY = 'tenarQuizDay';
+    function quizKstDay() {
+        const k = new Date(Date.now() + 9 * 3600 * 1000);
+        return k.getUTCFullYear() + '-' + String(k.getUTCMonth() + 1).padStart(2, '0') + '-' + String(k.getUTCDate()).padStart(2, '0');
+    }
+    function quizLocked() { try { return localStorage.getItem(QUIZ_LOCK_KEY) === quizKstDay(); } catch (e) { return false; } }
+    function markQuizDone() { try { localStorage.setItem(QUIZ_LOCK_KEY, quizKstDay()); } catch (e) {} }
+    function clearQuizLock() { try { localStorage.removeItem(QUIZ_LOCK_KEY); } catch (e) {} }
+    function showQuizLocked() { const b = document.getElementById('startBtn'); if (b) { b.disabled = true; b.textContent = '오늘 완료 — 내일 다시'; } }
+
     function startGame() {
+        if (quizLocked()) { alert('오늘은 이미 작물 식별 퀴즈를 했습니다.\n내일 다시 할 수 있습니다.'); showQuizLocked(); return; }
+        markQuizDone();   // 하루 1회: 시작하면 오늘 사용 처리
         try { ensureAudio(); } catch (e) {}   // 사용자 동작 시점에 오디오 준비
         questions = buildQuestions();
         qIndex = 0; correctCount = 0; answers = [];
@@ -674,9 +695,9 @@
         const files = [];
         CROPS.forEach(c => c.f.forEach(f => files.push(f)));
         let loaded = 0;
-        const done = () => { if (++loaded >= files.length) { startBtn.disabled = false; startBtn.textContent = '퀴즈 시작'; } };
+        const done = () => { if (++loaded >= files.length) { if (quizLocked()) { showQuizLocked(); } else { startBtn.disabled = false; startBtn.textContent = '퀴즈 시작'; } } };
         files.forEach(f => { const im = new Image(); im.onload = done; im.onerror = done; im.src = imgUrl(f); });
-        setTimeout(() => { startBtn.disabled = false; startBtn.textContent = '퀴즈 시작'; }, 7000);
+        setTimeout(() => { if (quizLocked()) { showQuizLocked(); } else { startBtn.disabled = false; startBtn.textContent = '퀴즈 시작'; } }, 7000);
     }
 
     /* ===== 이벤트 ===== */
@@ -695,6 +716,24 @@
         t.textContent = hidden ? '정답 확인하기 ▾' : '정답 접기 ▴';
     });
     rankModal.addEventListener('click', (e) => { if (e.target === rankModal) closeRanking(); });
+
+    /* 숨은 초기화: 시작화면 제목 7번 탭 → 오늘 잠금 해제 (이 기기에서 다시 1회) */
+    (function () {
+        var t = document.getElementById('startTitle'); if (!t) return;
+        var n = 0, timer = null;
+        t.addEventListener('click', function () {
+            n++; clearTimeout(timer); timer = setTimeout(function () { n = 0; }, 3000);
+            if (n >= 7) {
+                n = 0;
+                if (confirm('오늘 퀴즈 제한을 초기화할까요?\n(이 기기에서 다시 한 번 할 수 있습니다)')) {
+                    clearQuizLock();
+                    var b = document.getElementById('startBtn');
+                    if (b) { b.disabled = false; b.textContent = '퀴즈 시작'; }
+                    alert('초기화됐습니다. 다시 한 번 할 수 있습니다.');
+                }
+            }
+        });
+    })();
 
     preloadImages();
 </script>
