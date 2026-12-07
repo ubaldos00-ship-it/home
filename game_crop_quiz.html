@@ -1,3 +1,4 @@
+<!-- [수정] 2026-12-08 02:44 KST · 초기화 방식 교체 — 잠긴 화면에 「🔓 관리자 초기화」 버튼을 보이게 하고, 누르면 코드(2026) 입력→맞으면 그 기기 잠금 해제. 숨은 제목 탭·주소 ?reset도 그대로 둠. 하루 1회 제한 로직 무변경. -->
 <!-- [수정] 2026-12-08 02:13 KST · 하루 1회 제한 '초기화' 수정 — 초기화 제스처가 시작화면 제목(#startTitle)에만 걸려 상단 제목바를 탭하면 안 먹던 문제. 상단 제목바(#topTitle)에도 연결 + 5탭/4초로 완화 + 주소 ?reset 즉시해제 추가. 제한 로직(하루 1회·tenarQuizDay) 무변경. -->
 <!-- [수정] 2026-12-08 01:54 KST · 작물 식별 퀴즈 하루 1회 제한(기기별 localStorage 'tenarQuizDay', KST 날짜). 시작하면 오늘 사용처리, 자정 지나면 자동 재가능. 숨은 초기화=시작화면 제목 7번 탭→확인→그 기기 잠금해제. ※기기/브라우저 기반이라 데이터삭제·시크릿·다른기기로 우회가능(교육용 억제). 퀴즈 로직 무변경. -->
 <!-- [수정] 2026-12-08 01:45 KST · 작물 식별 퀴즈 작물 추가 — 새 작물 5종(딸기·두릅·마늘·양파·배) CROPS 추가 + 기존 복숭아·자두·매실에 사진 1장씩 추가. quiz_crops 이미지 10개 함께 배포 필요. 그 외 로직 무변경. -->
@@ -218,6 +219,7 @@
                 <button class="btn-sm btn-ghost" id="startRankBtn">🏆 주간랭킹</button>
                 <button class="btn-sm btn-ghost" id="startCenterBtn">🎮 게임센터</button>
             </div>
+            <div id="adminReset" style="display:none; margin-top:14px; font-size:0.8rem; color:#9aa29b; cursor:pointer; user-select:none; -webkit-user-select:none;">🔓 관리자 초기화</div>
         </div>
     </div>
 
@@ -414,7 +416,7 @@
     function quizLocked() { try { return localStorage.getItem(QUIZ_LOCK_KEY) === quizKstDay(); } catch (e) { return false; } }
     function markQuizDone() { try { localStorage.setItem(QUIZ_LOCK_KEY, quizKstDay()); } catch (e) {} }
     function clearQuizLock() { try { localStorage.removeItem(QUIZ_LOCK_KEY); } catch (e) {} }
-    function showQuizLocked() { const b = document.getElementById('startBtn'); if (b) { b.disabled = true; b.textContent = '오늘 완료 — 내일 다시'; } }
+    function showQuizLocked() { const b = document.getElementById('startBtn'); if (b) { b.disabled = true; b.textContent = '오늘 완료 — 내일 다시'; } const ar = document.getElementById('adminReset'); if (ar) ar.style.display = 'block'; }
 
     function startGame() {
         if (quizLocked()) { alert('오늘은 이미 작물 식별 퀴즈를 했습니다.\n내일 다시 할 수 있습니다.'); showQuizLocked(); return; }
@@ -724,6 +726,8 @@
         clearQuizLock();
         var b = document.getElementById('startBtn');
         if (b) { b.disabled = false; b.textContent = '퀴즈 시작'; }
+        var ar = document.getElementById('adminReset');
+        if (ar) ar.style.display = 'none';
     }
     (function () {
         var n = 0, timer = null;
@@ -747,6 +751,22 @@
                 alert('퀴즈 제한이 초기화됐습니다. 다시 한 번 할 수 있습니다.');
             }
         } catch (e) {}
+    })();
+
+    /* 관리자 초기화 버튼: 코드 입력(2026) 맞으면 그 기기 잠금 해제 */
+    (function () {
+        var ar = document.getElementById('adminReset');
+        if (!ar) return;
+        ar.addEventListener('click', function () {
+            var code = prompt('관리자 코드를 입력하세요:');
+            if (code === null) return;
+            if (code.trim() === '2026') {
+                adminResetQuizLock();
+                alert('초기화됐습니다. 다시 한 번 할 수 있습니다.');
+            } else {
+                alert('코드가 올바르지 않습니다.');
+            }
+        });
     })();
 
     preloadImages();
