@@ -1,3 +1,4 @@
+<!-- [수정] 2026-12-08 06:53 KST · 전체 기기 초기화 추가 — 관리자 버튼(코드 2026)이 Firestore의 config/crop_quiz 문서 epoch 값을 갱신한다. epoch가 바뀌면 모든 기기의 잠금이 자동 해제되어 다시 1회씩 할 수 있다. 하루 1회·자정(KST) 자동해제는 유지. 네트워크가 없으면 날짜 기준으로만 잠금 유지. ?reset·제목 탭은 그 기기만 해제하는 보조 기능으로 둔다. -->
 <!-- [수정] 2026-12-08 02:44 KST · 초기화 방식 교체 — 잠긴 화면에 「🔓 관리자 초기화」 버튼을 보이게 하고, 누르면 코드(2026) 입력→맞으면 그 기기 잠금 해제. 숨은 제목 탭·주소 ?reset도 그대로 둠. 하루 1회 제한 로직 무변경. -->
 <!-- [수정] 2026-12-08 02:13 KST · 하루 1회 제한 '초기화' 수정 — 초기화 제스처가 시작화면 제목(#startTitle)에만 걸려 상단 제목바를 탭하면 안 먹던 문제. 상단 제목바(#topTitle)에도 연결 + 5탭/4초로 완화 + 주소 ?reset 즉시해제 추가. 제한 로직(하루 1회·tenarQuizDay) 무변경. -->
 <!-- [수정] 2026-12-08 01:54 KST · 작물 식별 퀴즈 하루 1회 제한(기기별 localStorage 'tenarQuizDay', KST 날짜). 시작하면 오늘 사용처리, 자정 지나면 자동 재가능. 숨은 초기화=시작화면 제목 7번 탭→확인→그 기기 잠금해제. ※기기/브라우저 기반이라 데이터삭제·시크릿·다른기기로 우회가능(교육용 억제). 퀴즈 로직 무변경. -->
@@ -407,15 +408,52 @@
     const timerBar = document.getElementById('timer-bar');
     const qCur = document.getElementById('q-cur');
 
-    /* ===== 하루 1회 제한 (기기별 localStorage) ===== */
-    const QUIZ_LOCK_KEY = 'tenarQuizDay';
+    /* ===== 하루 1회 제한 (기기별 localStorage + 전체 기기 epoch) =====
+       - 날짜(DAY) : 하루 1회, 자정(KST) 지나면 자동 재가능.
+       - epoch     : Firestore config/crop_quiz 문서의 epoch 값. 관리자가 바꾸면 모든 기기가 다시 1회 가능.
+       - 잠금 조건 : 같은 날 + 같은 epoch 에 이미 했을 때. 둘 중 하나라도 바뀌면 해제. */
+    const QUIZ_DAY_KEY = 'tenarQuizDay';
+    const QUIZ_EPOCH_KEY = 'tenarQuizEpoch';
+    const epochRef = doc(db, 'config', GAME_ID);
+    let QUIZ_EPOCH = null;   // Firestore에서 불러온 현재 epoch (null = 아직/오프라인)
+
     function quizKstDay() {
         const k = new Date(Date.now() + 9 * 3600 * 1000);
         return k.getUTCFullYear() + '-' + String(k.getUTCMonth() + 1).padStart(2, '0') + '-' + String(k.getUTCDate()).padStart(2, '0');
     }
-    function quizLocked() { try { return localStorage.getItem(QUIZ_LOCK_KEY) === quizKstDay(); } catch (e) { return false; } }
-    function markQuizDone() { try { localStorage.setItem(QUIZ_LOCK_KEY, quizKstDay()); } catch (e) {} }
-    function clearQuizLock() { try { localStorage.removeItem(QUIZ_LOCK_KEY); } catch (e) {} }
+    async function loadQuizEpoch() {
+        try {
+            const s = await withTimeout(getDoc(epochRef));
+            QUIZ_EPOCH = (s.exists() && s.data().epoch != null) ? String(s.data().epoch) : '0';
+        } catch (e) { QUIZ_EPOCH = null; }   // 네트워크 실패: epoch 모름 → 날짜 기준으로만 잠금
+        return QUIZ_EPOCH;
+    }
+    function quizLocked() {
+        try {
+            if (localStorage.getItem(QUIZ_DAY_KEY) !== quizKstDay()) return false;   // 다른 날 → 자동 해제
+            if (QUIZ_EPOCH == null) return true;                                     // epoch 모름(오프라인) → 날짜만으로 잠금 유지
+            return localStorage.getItem(QUIZ_EPOCH_KEY) === QUIZ_EPOCH;              // 같은 epoch에 했으면 잠금
+        } catch (e) { return false; }
+    }
+    function markQuizDone() {
+        try {
+            localStorage.setItem(QUIZ_DAY_KEY, quizKstDay());
+            if (QUIZ_EPOCH != null) localStorage.setItem(QUIZ_EPOCH_KEY, QUIZ_EPOCH);
+        } catch (e) {}
+    }
+    function clearQuizLock() {   // 이 기기만 해제 (보조용: ?reset·제목 탭)
+        try { localStorage.removeItem(QUIZ_DAY_KEY); localStorage.removeItem(QUIZ_EPOCH_KEY); } catch (e) {}
+    }
+    async function bumpQuizEpochAll() {   // 전체 기기 해제: Firestore epoch 갱신
+        const next = String(Date.now());  // 항상 증가·유일
+        await withTimeout(setDoc(epochRef, { epoch: next, resetAt: serverTimestamp() }, { merge: true }));
+        QUIZ_EPOCH = next;
+    }
+    function refreshStartUI() {
+        const b = document.getElementById('startBtn');
+        if (quizLocked()) { showQuizLocked(); }
+        else if (b) { b.disabled = false; b.textContent = '퀴즈 시작'; const ar = document.getElementById('adminReset'); if (ar) ar.style.display = 'none'; }
+    }
     function showQuizLocked() { const b = document.getElementById('startBtn'); if (b) { b.disabled = true; b.textContent = '오늘 완료 — 내일 다시'; } const ar = document.getElementById('adminReset'); if (ar) ar.style.display = 'block'; }
 
     function startGame() {
@@ -753,23 +791,34 @@
         } catch (e) {}
     })();
 
-    /* 관리자 초기화 버튼: 코드 입력(2026) 맞으면 그 기기 잠금 해제 */
+    /* 관리자 초기화 버튼: 코드(2026) 맞으면 Firestore epoch 갱신 → 모든 기기 잠금 해제 */
     (function () {
         var ar = document.getElementById('adminReset');
         if (!ar) return;
-        ar.addEventListener('click', function () {
+        ar.addEventListener('click', async function () {
             var code = prompt('관리자 코드를 입력하세요:');
             if (code === null) return;
-            if (code.trim() === '2026') {
-                adminResetQuizLock();
-                alert('초기화됐습니다. 다시 한 번 할 수 있습니다.');
-            } else {
-                alert('코드가 올바르지 않습니다.');
-            }
+            if (code.trim() !== '2026') { alert('코드가 올바르지 않습니다.'); return; }
+            if (!confirm('모든 기기에서 다시 한 번 할 수 있게 초기화할까요?')) return;
+            ar.style.pointerEvents = 'none';
+            try {
+                await bumpQuizEpochAll();     // 전체 기기 해제
+                clearQuizLock();              // 이 기기도 즉시 반영
+                refreshStartUI();
+                alert('초기화됐습니다. 모든 기기에서 다시 한 번 할 수 있습니다.');
+            } catch (e) {
+                clearQuizLock();              // 네트워크 실패: 이 기기만 해제
+                refreshStartUI();
+                alert('네트워크 오류로 전체 초기화에 실패했습니다.\n이 기기만 초기화됐습니다.');
+            } finally { ar.style.pointerEvents = ''; }
         });
     })();
 
-    preloadImages();
+    /* 시작: Firestore epoch를 먼저 읽고, 그 다음 이미지 로드·시작화면 상태 결정 */
+    (async function initQuiz() {
+        await loadQuizEpoch();
+        preloadImages();
+    })();
 </script>
 
 <script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
