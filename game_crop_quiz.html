@@ -1,3 +1,4 @@
+<!-- [수정] 2026-12-08 02:13 KST · 하루 1회 제한 '초기화' 수정 — 초기화 제스처가 시작화면 제목(#startTitle)에만 걸려 상단 제목바를 탭하면 안 먹던 문제. 상단 제목바(#topTitle)에도 연결 + 5탭/4초로 완화 + 주소 ?reset 즉시해제 추가. 제한 로직(하루 1회·tenarQuizDay) 무변경. -->
 <!-- [수정] 2026-12-08 01:54 KST · 작물 식별 퀴즈 하루 1회 제한(기기별 localStorage 'tenarQuizDay', KST 날짜). 시작하면 오늘 사용처리, 자정 지나면 자동 재가능. 숨은 초기화=시작화면 제목 7번 탭→확인→그 기기 잠금해제. ※기기/브라우저 기반이라 데이터삭제·시크릿·다른기기로 우회가능(교육용 억제). 퀴즈 로직 무변경. -->
 <!-- [수정] 2026-12-08 01:45 KST · 작물 식별 퀴즈 작물 추가 — 새 작물 5종(딸기·두릅·마늘·양파·배) CROPS 추가 + 기존 복숭아·자두·매실에 사진 1장씩 추가. quiz_crops 이미지 10개 함께 배포 필요. 그 외 로직 무변경. -->
 <!-- [수정] 2026-12-07 10:11 KST · 게임 이름 변경: 「작물 구별 퀴즈」 → 「작물 식별 퀴즈」(title·시작화면 제목·랭킹 제목 4곳). 그 외 로직 무변경. -->
@@ -194,7 +195,7 @@
                     onclick="if(history.length>1){history.back()}else{location.href='game_center.html'}">‹</button>
                 <div class="q-progress"><span id="q-cur">0</span>/20</div>
             </div>
-            <div class="title-info">🌱 작물 식별 퀴즈</div>
+            <div class="title-info" id="topTitle">🌱 작물 식별 퀴즈</div>
             <button class="home-link" id="homeBtn" title="게임센터로">🏠</button>
         </div>
         <div class="timer-container"><div id="timer-bar"></div></div>
@@ -717,22 +718,35 @@
     });
     rankModal.addEventListener('click', (e) => { if (e.target === rankModal) closeRanking(); });
 
-    /* 숨은 초기화: 시작화면 제목 7번 탭 → 오늘 잠금 해제 (이 기기에서 다시 1회) */
+    /* 숨은 초기화(관리자용): 상단 제목바(🌱 작물 식별 퀴즈) 또는 시작화면 제목을 4초 안에 5번 탭 → 확인 → 그 기기 잠금 해제.
+       또는 주소 끝에 ?reset 을 붙여 열면 즉시 해제(가장 확실). */
+    function adminResetQuizLock() {
+        clearQuizLock();
+        var b = document.getElementById('startBtn');
+        if (b) { b.disabled = false; b.textContent = '퀴즈 시작'; }
+    }
     (function () {
-        var t = document.getElementById('startTitle'); if (!t) return;
         var n = 0, timer = null;
-        t.addEventListener('click', function () {
-            n++; clearTimeout(timer); timer = setTimeout(function () { n = 0; }, 3000);
-            if (n >= 7) {
+        function bump() {
+            n++; clearTimeout(timer); timer = setTimeout(function () { n = 0; }, 4000);
+            if (n >= 5) {
                 n = 0;
-                if (confirm('오늘 퀴즈 제한을 초기화할까요?\n(이 기기에서 다시 한 번 할 수 있습니다)')) {
-                    clearQuizLock();
-                    var b = document.getElementById('startBtn');
-                    if (b) { b.disabled = false; b.textContent = '퀴즈 시작'; }
+                if (confirm('이 기기의 오늘 퀴즈 제한을 초기화할까요?\n(다시 한 번 할 수 있습니다)')) {
+                    adminResetQuizLock();
                     alert('초기화됐습니다. 다시 한 번 할 수 있습니다.');
                 }
             }
+        }
+        ['topTitle', 'startTitle'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.addEventListener('click', bump);
         });
+        try {
+            if (/[?&]reset\b/i.test(location.search)) {
+                adminResetQuizLock();
+                alert('퀴즈 제한이 초기화됐습니다. 다시 한 번 할 수 있습니다.');
+            }
+        } catch (e) {}
     })();
 
     preloadImages();
