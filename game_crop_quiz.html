@@ -1,3 +1,4 @@
+<!-- [수정] 2026-12-18 04:28 KST · 하루 1회 제한 해제(요청) — quizLocked()가 항상 false를 반환하게 하여 하루에도 계속 퀴즈를 할 수 있다. startGame 차단·관리자 초기화 버튼·?reset·제목 탭·Firestore epoch 읽기는 모두 작동하지 않는 코드로 남는다(퀴즈 로직·랭킹 무변경). -->
 <!-- [수정] 2026-12-08 06:53 KST · 전체 기기 초기화 추가 — 관리자 버튼(코드 2026)이 Firestore의 config/crop_quiz 문서 epoch 값을 갱신한다. epoch가 바뀌면 모든 기기의 잠금이 자동 해제되어 다시 1회씩 할 수 있다. 하루 1회·자정(KST) 자동해제는 유지. 네트워크가 없으면 날짜 기준으로만 잠금 유지. ?reset·제목 탭은 그 기기만 해제하는 보조 기능으로 둔다. -->
 <!-- [수정] 2026-12-08 02:44 KST · 초기화 방식 교체 — 잠긴 화면에 「🔓 관리자 초기화」 버튼을 보이게 하고, 누르면 코드(2026) 입력→맞으면 그 기기 잠금 해제. 숨은 제목 탭·주소 ?reset도 그대로 둠. 하루 1회 제한 로직 무변경. -->
 <!-- [수정] 2026-12-08 02:13 KST · 하루 1회 제한 '초기화' 수정 — 초기화 제스처가 시작화면 제목(#startTitle)에만 걸려 상단 제목바를 탭하면 안 먹던 문제. 상단 제목바(#topTitle)에도 연결 + 5탭/4초로 완화 + 주소 ?reset 즉시해제 추가. 제한 로직(하루 1회·tenarQuizDay) 무변경. -->
@@ -429,11 +430,7 @@
         return QUIZ_EPOCH;
     }
     function quizLocked() {
-        try {
-            if (localStorage.getItem(QUIZ_DAY_KEY) !== quizKstDay()) return false;   // 다른 날 → 자동 해제
-            if (QUIZ_EPOCH == null) return true;                                     // epoch 모름(오프라인) → 날짜만으로 잠금 유지
-            return localStorage.getItem(QUIZ_EPOCH_KEY) === QUIZ_EPOCH;              // 같은 epoch에 했으면 잠금
-        } catch (e) { return false; }
+        return false;   // [v355 로직 해제] 하루 1회 제한 끔 — 하루에도 계속 할 수 있음
     }
     function markQuizDone() {
         try {
@@ -814,11 +811,8 @@
         });
     })();
 
-    /* 시작: Firestore epoch를 먼저 읽고, 그 다음 이미지 로드·시작화면 상태 결정 */
-    (async function initQuiz() {
-        await loadQuizEpoch();
-        preloadImages();
-    })();
+    /* 시작: 제한을 껐으므로 epoch 로드 없이 바로 이미지 로드 */
+    preloadImages();
 </script>
 
 <script type="text/javascript" src="//wcs.pstatic.net/wcslog.js"></script>
