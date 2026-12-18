@@ -1,16 +1,33 @@
-텐아르(TEN-AR) v361 변경사항
-저장: 2026-12-18 KST
+════════════════════════════════════════════════════════════════
+ 텐아르(TEN-AR) v362 · 변경사항  (kosis_graph.html v235 → v236)
+════════════════════════════════════════════════════════════════
+■ 기준 : tenar_v361
+■ 작업(KST) : 2026-12-19 05:55 (파일 첫 줄에 표기)
+■ 변경 파일 : kosis_graph.html 만.
 
-수정 파일(= 업로드할 자료): map_libre.html (map_v277)
-※ 계산식·조사표 전송 로직은 변경하지 않았습니다.
+ [변경] 생산량 조회 그래프의 데이터 백엔드를
+        Cloudflare Worker → AWS Lambda(Function URL)로 전환.
 
-[브이월드가 안 될 때 — 물어본 뒤 전환 (어디고 v5.4와 같음)]
-- 브이월드 지도 그림이 30초 안에 4장 넘게 실패하고 성공보다 실패가 많으면 팝업
-  · 🟡 카카오 지도로 보기 / 🟢 네이버 지도로 (회전 안 됨, 북쪽 위)
-  · 🧭 임시 지도(OpenStreetMap) — 텐아르 지도 그대로라 회전·포구도구·측정도구 됨. 지적도 등 브이월드 레이어만 숨김
-    위쪽 「브이월드로 돌아가기」로 복구
-  · 그대로 두기 — 30분 동안 다시 묻지 않음
-- 길 안내 중에는 알림만
+   · 전:  var API_BASE_URL = "https://tenar-kosis.ubaldos.workers.dev/api";
+   · 후:  var API_BASE_URL = "https://7fhtcjsawy5cwbxszhpuabppzq0hdoao.lambda-url.ap-northeast-2.on.aws/api";
 
-[로컬 확인 — 실제 브이월드 점검 중]
-- 열자마자 팝업, 임시 지도 전환 뒤 회전 30° 정상, 돌아가기 정상, 문법 오류 없음
+   · 교체는 API_BASE_URL 한 줄만. 호출 경로(/kosis/regions)·응답 형식 동일이라
+     화면·계산·차트 코드 무변경.
+   · 기존 Worker 주소는 롤백용 주석으로 보존(문제 시 그 줄로 되돌리면 즉시 폴백).
+     NAS(gdpiano.synology.me) 백업 주석도 유지.
+
+ ■ 배포 Lambda 검증(실호출, Function URL):
+   · /api/health  → success:true
+   · /api/diag    → hasApiKey:true · kosisReachable:true (경북 논벼 2026 10a=550.0011)
+   · /api/kosis/regions?crop=ricePaddy&item=yield10a&startYear=2021&endYear=2025
+                  → 전 시도 5년치 정상
+   · CORS: https://ubaldos00-ship-it.github.io 출처에 코드레벨 헤더 정상 반환.
+
+ ■ 참고
+   · 실측(tonghab)·청취(chungchi) 조사표는 이미 tenar_v359에서 같은 Lambda로
+     실시간 연동됨. 이번 v362로 생산량 조회 그래프까지 Lambda로 통일.
+   · 가축 마릿수(KOSIS 가축동향조사)는 별도 트랙(항목 스키마 일반화 필요),
+     추후 진행.
+
+ ■ 검증 : 변경 2곳만(헤더 1줄 + API_BASE_URL 블록). 다른 코드 무변경(diff 확인).
+   폰 라이브 최종 확인 권장(그래프 조회 시 🟢 데이터 표시).
