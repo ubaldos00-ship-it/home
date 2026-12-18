@@ -1,3 +1,4 @@
+<!-- kosis_graph.html · 2026-12-19 05:55 KST 수정(v236) · [v236·요청] 데이터 백엔드를 Cloudflare Worker→AWS Lambda(Function URL)로 전환. API_BASE_URL 한 줄만 교체(https://7fhtcjsawy5cwbxszhpuabppzq0hdoao.lambda-url.ap-northeast-2.on.aws/api). 응답형식·엔드포인트(/kosis/regions) 동일이라 화면·계산·차트 무변경. Worker 주소는 롤백용 주석으로 보존. 배포 Lambda는 health·diag·regions 실호출 검증(경북 논벼 2026 10a=550.0011). -->
 <!-- kosis_graph.html · 2026-11-26 09:42 KST 수정(v235) · [v235·요청] ①지역선택 '초기화'(clearRegions)·'전체 초기화'(resetAll) 시 '추가 정보' 패널도 초기화(_clearAddInfoUI, 패널 닫혀 있어도 이전 시도·시군 상세 제거). ②논벼 '시군별 보기'에서 시도(광역시)를 선택해도 추가정보 조회되도록 loadAddInfo가 시군(level=sigungu)+시도(level 없음) 데이터를 함께 받아 병합. 계산·차트 무변경. -->
 <!-- kosis_graph.html · 2026-11-15 08:33 KST 수정(v234) · [v234·요청 반응형1차] 태블릿·PC 본문 폭 확장(.wrap min-width:768px→720px·1280px→980px, 모바일 미변경). 아래는 v233 — 2026-10-03 06:31 KST ·[수정] ③ 조회 기간 다음의 생산량 추이 카드 번호를 ③→④로 변경. ※ 그 외 무변경. (이전) 2026-10-01 (1)데이터 라벨 네모박스 제거+흰 외곽선 (2)🔗 공유 텍스트→이미지. -->
 <!-- kosis_graph.html · 2026-10-01 수정 · [수정] (1)그래프 데이터 라벨의 네모박스 제거 + 흰 외곽선(여러 데이터 겹침 완화) (2)🔗 공유 버튼을 텍스트 → 그래프 이미지 공유로 변경(카톡 등, 미지원 시 이미지 모달/텍스트 폴백). ※ 데이터·API 무변경. (이전 v8 이하) -->
@@ -654,9 +655,10 @@ const DB = JSON.parse(document.getElementById('cropDB').textContent);
    작물 선택 시 NAS(/api/kosis/regions)에서 그 작물의 시도별 10a당 생산량을 받아
    DB.data[작물] 을 최신값으로 덮어씁니다. 매핑 안 된 세분작물은 기존 내장 데이터 사용(폴백).
    (다음 단계에서 세분작물 config 등록 + 논벼 시군 라이브 + 200평/1평 예정) */
-var API_BASE_URL = "https://tenar-kosis.ubaldos.workers.dev/api";  // Cloudflare Workers(상시가동)
-// 백업(NAS)로 되돌리려면 위 줄을 아래로 교체:
-// var API_BASE_URL = "https://gdpiano.synology.me/api";
+var API_BASE_URL = "https://7fhtcjsawy5cwbxszhpuabppzq0hdoao.lambda-url.ap-northeast-2.on.aws/api";  // AWS Lambda(Function URL)
+// 롤백: 위 줄을 아래 Cloudflare Worker로 교체(상시가동 폴백):
+// var API_BASE_URL = "https://tenar-kosis.ubaldos.workers.dev/api";
+// 백업(NAS): var API_BASE_URL = "https://gdpiano.synology.me/api";
 // graph 작물 표시명(한글) → NAS config 작물 key (이름이 일치하는 것만 라이브)
 var LIVE_CROP_MAP = {
   "논벼":"ricePaddy","콩":"soybean","겉보리":"hullBarley","쌀보리":"riceBarley","밀":"wheat",
