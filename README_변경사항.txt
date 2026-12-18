@@ -1,33 +1,49 @@
-════════════════════════════════════════════════════════════════
- 텐아르(TEN-AR) v362 · 변경사항  (kosis_graph.html v235 → v236)
-════════════════════════════════════════════════════════════════
-■ 기준 : tenar_v361
-■ 작업(KST) : 2026-12-19 05:55 (파일 첫 줄에 표기)
-■ 변경 파일 : kosis_graph.html 만.
+════════════════════════════════════════════════
+ tenar_v363 업로드 · photo_map.html 백업/복원 추가
+ 저장: 2026-12-19 06:16 KST
+════════════════════════════════════════════════
 
- [변경] 생산량 조회 그래프의 데이터 백엔드를
-        Cloudflare Worker → AWS Lambda(Function URL)로 전환.
+대상 파일
+- photo_map.html (v1 → v2)
 
-   · 전:  var API_BASE_URL = "https://tenar-kosis.ubaldos.workers.dev/api";
-   · 후:  var API_BASE_URL = "https://7fhtcjsawy5cwbxszhpuabppzq0hdoao.lambda-url.ap-northeast-2.on.aws/api";
+요청
+- 사진 지도의 사진을 로컬로 저장·복원하게 한다.
+- 앱을 삭제하면 IndexedDB(tenarPhotoDB)가 통째로 지워진다.
+- 그래서 사진·작물명·위치·날짜·메모를 백업·복원한다.
 
-   · 교체는 API_BASE_URL 한 줄만. 호출 경로(/kosis/regions)·응답 형식 동일이라
-     화면·계산·차트 코드 무변경.
-   · 기존 Worker 주소는 롤백용 주석으로 보존(문제 시 그 줄로 되돌리면 즉시 폴백).
-     NAS(gdpiano.synology.me) 백업 주석도 유지.
+추가 기능 (설정 ⚙ 화면 안)
+1) 전체 백업 (사진 이미지 포함)
+   - photos(메타) + thumbs + previews + originals 를 JSON 파일로 저장한다.
+   - 이미지는 dataURL(base64)로 담는다. 파일이 크다.
+   - 파일명: 사진지도백업_전체_YYYYMMDD_HHMM.json
 
- ■ 배포 Lambda 검증(실호출, Function URL):
-   · /api/health  → success:true
-   · /api/diag    → hasApiKey:true · kosisReachable:true (경북 논벼 2026 10a=550.0011)
-   · /api/kosis/regions?crop=ricePaddy&item=yield10a&startYear=2021&endYear=2025
-                  → 전 시도 5년치 정상
-   · CORS: https://ubaldos00-ship-it.github.io 출처에 코드레벨 헤더 정상 반환.
+2) 정보만 백업 (이미지 제외)
+   - photos(메타)만 저장한다. 작물명·위치·날짜·메모 등.
+   - 사진 이미지는 포함하지 않는다.
+   - 누르면 경고를 먼저 띄운다:
+     "사진 이미지는 백업에 포함되지 않습니다.
+      기기 사진이 삭제되면 사진 자체는 복구할 수 없습니다."
+   - 확인을 눌러야 저장한다.
+   - 파일명: 사진지도백업_정보만_YYYYMMDD_HHMM.json
 
- ■ 참고
-   · 실측(tonghab)·청취(chungchi) 조사표는 이미 tenar_v359에서 같은 Lambda로
-     실시간 연동됨. 이번 v362로 생산량 조회 그래프까지 Lambda로 통일.
-   · 가축 마릿수(KOSIS 가축동향조사)는 별도 트랙(항목 스키마 일반화 필요),
-     추후 진행.
+3) 복원 (백업 파일 불러오기)
+   - JSON 파일을 읽어 기존 데이터에 병합한다.
+   - 같은 사진 id는 덮어쓴다.
+   - 전체 백업이면 이미지까지 복원한다.
+   - 정보만 백업이면 메타만 복원한다(이미지 없음).
+   - 사진 지도 백업 파일이 아니면 거부한다(app 검사).
 
- ■ 검증 : 변경 2곳만(헤더 1줄 + API_BASE_URL 블록). 다른 코드 무변경(diff 확인).
-   폰 라이브 최종 확인 권장(그래프 조회 시 🟢 데이터 표시).
+동작 방식
+- 다운로드: Blob 링크 + a[download] 클릭.
+- 복원 입력: <input type="file" id="restoreInput" accept=".json">.
+- dataURL ↔ Blob: FileReader(readAsDataURL) / fetch(dataURL).
+
+무수정(기존 그대로)
+- 사진 등록·EXIF·압축·지도 마커·갤러리·수정·삭제 동작은 바꾸지 않았다.
+
+검증
+- node --check: 스크립트 블록 1개, 오류 0.
+- 백업/복원 왕복 로직 노드 시뮬레이션 통과:
+  dataURL 왕복 바이트 동일, id 덮어쓰기, 신규 추가,
+  정보만 백업은 이미지 미복원, 비(非)백업 파일 거부.
+- 폰/브라우저 실동작은 미검증(라이브 폰 확인 필요).

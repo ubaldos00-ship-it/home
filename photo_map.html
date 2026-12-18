@@ -1,4 +1,5 @@
-<!-- photo_map.html (v1) · 저장: 2026-11-26 09:42 KST · [v1·요청 1단계] 사진 지도 — IndexedDB(tenarPhotoDB) 기반 독립 모듈. 사진 등록(가져오기·촬영·일괄+EXIF GPS/날짜/방향 추출)·썸네일/확대 압축(Blob)·지도 썸네일 레이어+격자 클러스터·마커 팝업 갤러리(좌우)·GPS없는 사진 위치지정·작물/메모/삭제. 기존 TENaR 파일 무수정, 별도 DB. 갤러리격자·필터·조사구연동·백업·저장관리상세는 다음 단계. -->
+<!-- photo_map.html (v2) · 저장: 2026-12-19 06:16 KST · [v2·요청] 백업·복원 추가 — 설정 화면에 백업/복원 기능 신설. ① 전체 백업: 사진 이미지(썸네일·확대본·원본)까지 전부 JSON 파일로 저장. ② 정보만 백업: 작물명·위치·날짜·메모 등 메타 정보만 저장(사진 이미지 제외). 정보만 선택 시 "사진 이미지는 포함 안 됨, 기기 사진 삭제되면 복구 불가" 경고 표시. ③ 복원: JSON 파일을 읽어 기존 데이터에 병합(같은 id는 덮어쓰기). 다운로드는 Blob 링크, 복원은 파일 선택. 기존 등록·지도·갤러리 동작 무수정. -->
+<!-- (이전)  photo_map.html (v1) · 저장: 2026-11-26 09:42 KST · [v1·요청 1단계] 사진 지도 — IndexedDB(tenarPhotoDB) 기반 독립 모듈. 사진 등록(가져오기·촬영·일괄+EXIF GPS/날짜/방향 추출)·썸네일/확대 압축(Blob)·지도 썸네일 레이어+격자 클러스터·마커 팝업 갤러리(좌우)·GPS없는 사진 위치지정·작물/메모/삭제. 기존 TENaR 파일 무수정, 별도 DB. 갤러리격자·필터·조사구연동·백업·저장관리상세는 다음 단계. -->
 <!doctype html>
 <html lang="ko">
 <head>
@@ -100,6 +101,7 @@
 <!-- 숨은 파일 입력 -->
 <input type="file" id="fileInput" accept="image/*" multiple style="display:none">
 <input type="file" id="camInput" accept="image/*" capture="environment" style="display:none">
+<input type="file" id="restoreInput" accept="application/json,.json" style="display:none">
 
 <!-- 공통 시트 -->
 <div class="sheet-bg" id="sheetBg"></div>
@@ -570,12 +572,126 @@ function openSettings(){
           '썸네일 '+fmtKB(tSize)+' · 확대본 '+fmtKB(pSize)+' · 원본 '+fmtKB(oSize)+'<br>'+
           '<b>합계 '+fmtKB(tSize+pSize+oSize)+'</b>'+estimateQuota()+
         '</div>'+
-        '<div class="hint">※ 브라우저 저장소는 OS·설정에 따라 삭제될 수 있습니다. 정기 백업을 권장합니다(백업 기능은 다음 단계).</div>');
+        '<hr style="border:0;border-top:1px solid var(--line);margin:14px 0">'+
+        '<div style="font-weight:800;margin-bottom:6px">백업 / 복원</div>'+
+        '<div style="display:flex;flex-direction:column;gap:8px">'+
+          '<button class="btn p" onclick="backupPhotos(\'full\')">⬇ 전체 백업 (사진 이미지 포함)</button>'+
+          '<button class="btn g" onclick="confirmMetaBackup()">⬇ 정보만 백업 (이미지 제외)</button>'+
+          '<button class="btn g" onclick="startRestore()">⬆ 복원 (백업 파일 불러오기)</button>'+
+        '</div>'+
+        '<div class="hint">전체 백업: 사진까지 전부라 파일이 큽니다. 정보만 백업: 작물명·위치·날짜·메모만 저장(이미지 제외). 복원은 같은 사진(id)을 덮어씁니다.</div>'+
+        '<div class="hint">※ 브라우저 저장소는 OS·설정에 따라 삭제될 수 있습니다. 앱 삭제 시 모든 사진·정보가 지워집니다. 정기 백업을 권장합니다.</div>');
     });
   });
 }
 function setMode(v){ getSettings().then(function(st){ st.saveMode=v; saveSettings(st).then(function(){ toast('저장 모드: '+v); openSettings(); }); }); }
 function estimateQuota(){ /* 비동기라 자리표시 */ return ''; }
+
+/* ===================== 백업/복원 ===================== */
+/* 백업 파일 형식(JSON):
+   { app:'tenarPhotoMap', ver:1, type:'full'|'meta', savedAt, count,
+     photos:[메타...],
+     thumbs/previews/originals:[{id, dataURL}]  // type==='full' 일 때만 */
+var BACKUP_APP='tenarPhotoMap', BACKUP_VER=1;
+
+function blobToDataURL(blob){
+  return new Promise(function(res,rej){
+    var fr=new FileReader();
+    fr.onload=function(){ res(fr.result); };
+    fr.onerror=function(){ rej(fr.error); };
+    fr.readAsDataURL(blob);
+  });
+}
+function dataURLToBlob(u){ return fetch(u).then(function(r){ return r.blob(); }); }
+
+function storeToDataURLList(storeName){
+  /* {id,blob} 스토어 전체를 [{id,dataURL}] 로 변환 */
+  return idbAll(storeName).then(function(arr){
+    return Promise.all(arr.map(function(rec){
+      if(!rec.blob) return Promise.resolve(null);
+      return blobToDataURL(rec.blob).then(function(u){ return {id:rec.id, dataURL:u}; });
+    })).then(function(list){ return list.filter(Boolean); });
+  });
+}
+function backupFileName(type){
+  var d=new Date(Date.now()+9*3600*1000);
+  var p=function(n){ return (n<10?'0':'')+n; };
+  var stamp=d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+'_'+p(d.getUTCHours())+p(d.getUTCMinutes());
+  return '사진지도백업_'+(type==='full'?'전체':'정보만')+'_'+stamp+'.json';
+}
+function downloadBlob(blob,name){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url; a.download=name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },1500);
+}
+function backupPhotos(type){
+  /* type: 'full'(사진 포함) | 'meta'(정보만) */
+  toast('백업 준비 중…');
+  return idbAll('photos').then(function(metas){
+    var photos=metas.map(stripRuntime);
+    var pack={ app:BACKUP_APP, ver:BACKUP_VER, type:type, savedAt:kst(), count:photos.length, photos:photos };
+    var blobJobs;
+    if(type==='full'){
+      blobJobs=Promise.all([ storeToDataURLList('thumbs'), storeToDataURLList('previews'), storeToDataURLList('originals') ])
+        .then(function(a){ pack.thumbs=a[0]; pack.previews=a[1]; pack.originals=a[2]; });
+    }else{
+      blobJobs=Promise.resolve();
+    }
+    return blobJobs.then(function(){
+      var json=JSON.stringify(pack);
+      var blob=new Blob([json],{type:'application/json'});
+      downloadBlob(blob, backupFileName(type));
+      toast(photos.length+'장 백업 완료');
+    });
+  }).catch(function(e){ toast('백업 실패: '+(e&&e.message||e)); });
+}
+function confirmMetaBackup(){
+  var msg='[정보만 백업]\n\n'+
+    '사진 이미지는 백업에 포함되지 않습니다.\n'+
+    '작물명·위치·날짜·메모 등 정보만 저장됩니다.\n\n'+
+    '기기 사진이 삭제되면 사진 자체는 복구할 수 없습니다.\n'+
+    '진행할까요?';
+  if(confirm(msg)) backupPhotos('meta');
+}
+function startRestore(){ document.getElementById('restoreInput').click(); }
+function onRestoreFile(file){
+  if(!file) return;
+  toast('복원 읽는 중…');
+  var fr=new FileReader();
+  fr.onload=function(){
+    var pack;
+    try{ pack=JSON.parse(fr.result); }catch(e){ toast('복원 실패: JSON 파싱 오류'); return; }
+    if(!pack||pack.app!==BACKUP_APP||!Array.isArray(pack.photos)){ toast('복원 실패: 사진 지도 백업 파일이 아닙니다.'); return; }
+    restorePack(pack);
+  };
+  fr.onerror=function(){ toast('복원 실패: 파일 읽기 오류'); };
+  fr.readAsText(file);
+}
+function restorePack(pack){
+  /* 같은 id는 덮어쓰기(병합). 이미지 스토어는 full 백업일 때만 복원. */
+  var jobs=[];
+  pack.photos.forEach(function(m){ jobs.push(idbPut('photos',m)); });
+  function restoreStore(list,store){
+    if(!Array.isArray(list)) return;
+    list.forEach(function(it){
+      if(!it||!it.dataURL) return;
+      jobs.push(dataURLToBlob(it.dataURL).then(function(b){ return idbPut(store,{id:it.id,blob:b}); }));
+    });
+  }
+  if(pack.type==='full'){
+    restoreStore(pack.thumbs,'thumbs');
+    restoreStore(pack.previews,'previews');
+    restoreStore(pack.originals,'originals');
+  }
+  Promise.all(jobs).then(function(){
+    closeSheet();
+    var note=(pack.type==='full')?'사진 포함 복원':'정보만 복원(이미지 없음)';
+    toast(pack.photos.length+'장 '+note+' 완료');
+    return reloadPhotos();
+  }).catch(function(e){ toast('복원 실패: '+(e&&e.message||e)); });
+}
 
 /* ===================== 유틸 ===================== */
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
@@ -597,6 +713,7 @@ document.getElementById('addFab').onclick=function(){
 };
 document.getElementById('fileInput').onchange=function(){ closeSheet(); onFilesChosen(this.files); this.value=''; };
 document.getElementById('camInput').onchange=function(){ closeSheet(); onFilesChosen(this.files); this.value=''; };
+document.getElementById('restoreInput').onchange=function(){ var f=this.files&&this.files[0]; this.value=''; onRestoreFile(f); };
 document.getElementById('galBtn').onclick=openGallery;
 document.getElementById('setBtn').onclick=openSettings;
 document.getElementById('locFab').onclick=function(){ if(navigator.geolocation){ navigator.geolocation.getCurrentPosition(function(pos){ map.flyTo({center:[pos.coords.longitude,pos.coords.latitude],zoom:15}); },function(){ toast('위치를 가져올 수 없습니다.'); }); } };
