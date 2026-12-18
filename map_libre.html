@@ -1,4 +1,5 @@
-<!-- map_v275.html (v275 · TENAR V1.8) · 저장: 2026-12-18 04:28 KST · [v275·요청] 측정도구·포구도구에서 저장·완료 후 다시 핀을 찍으면 꼭짓점 점·번호가 안 보이고 선만 나오던 문제 수정. 원인=측정 완료(잠금) 때 꼭짓점 레이어(survey-field-vertices·survey-field-vnum·survey-distance-vertices)를 visibility 'none'으로 숨긴 뒤, 새 측정·초기화·새 조사로 다시 그릴 때 'visible'로 되돌리는 호출이 빠져 있었음. 수정=updateFieldGeometry·updateDistanceGeometry 끝에서 applyMeasPointsVisibility()로 현재 잠금상태에 맞춰 표시를 동기화(잠금 아니면 항상 보이게). ※ 좌표·계산·레이어 정의 무변경. 아래 v274 — [v274·요청] 사진추가에 동영상 지원. ①입력 accept에 video/* 추가(갤러리·카메라). ②analyze가 video면 parseExif 생략, <video> 첫프레임으로 200px 썸네일(videoThumb·실패시 ▶플레이스홀더). ③commit: 동영상은 원본 blob을 originals에 저장(preview 없음), isVideo=1. ④뷰어에 <video id=pmvVid> 추가, renderViewer가 isVideo면 video 재생(poster=썸네일)·아니면 img. 동영상은 뷰어 커스텀 스와이프·핀치 끔(네이티브 컨트롤 사용), 사진조정·그리기·회전·자르기 제외. ⑤목록·등록화면 ▶동영상 배지. ⑥위치: 카메라 촬영 동영상은 v273과 동일하게 기기 현재위치 보충(gpsFromDevice), 갤러리 동영상 메타위치 파싱은 미구현. ⚠️동영상 용량 큼(IndexedDB 쿼터·백업 부담), iOS HEVC 등 코덱 미지원시 썸네일/재생 실패 가능. ※ 사진 처리·EXIF·측정·계산 무변경. 아래 v273 — [v273·요청] 텐아르 사진추가에서 카메라로 찍으면 위치(메타)정보가 안 들어가던 문제. 원인=iOS(및 안드)는 웹 <input capture>로 촬영한 사진에서 GPS EXIF를 제거함(기기 카메라앱 사진만 GPS 기록) → parseExif가 좌표 못찾아 hasGps=0. 수정: 카메라 촬영 경로(_cin→cin)만 촬영 순간 navigator.geolocation.getCurrentPosition으로 기기 현재위치를 받아, EXIF에 GPS 없으면 그 좌표를 사진 위치로 보충(gpsFromDevice=1, 날짜도 없으면 현재로). 갤러리(_fin→fin) 사진은 종전대로 EXIF 그대로(현위치 안 붙임). 등록화면 배지 'GPS'/'현위치' 구분, 안내문구 갱신. getDeviceLoc 헬퍼·onFiles/analyze에 fromCam 인자 추가. ※ EXIF파싱·압축·저장·공유·측정·계산 무변경. 위치권한 필요. 아래 v272 — [v272·요청] 안드로이드 크롬·설치앱에서 오른쪽 하단 현재위치(#btnLoc) 버튼이 브라우저 하단 주소/네비게이션 바에 가리던 문제(아이폰은 정상). 원인=안드로이드는 env(safe-area-inset-bottom)이 0으로 와서 기존 26px 여백으로는 부족. 수정: UA로 안드로이드면 html.is-android 클래스 부여 → 오른쪽 버튼열(#bottomBtns) bottom을 safe-area+74px(기존 26px→+48px)로 올려 현재위치 버튼이 하단바 위로. 아이폰은 is-android 없어 그대로. ※ CSS 1곳+UA감지 1줄만 추가, 버튼 동작·지도·계산 무변경. 아래 v271 — [v271·요청 사진 2건] ①사진 관리를 열면 「전체」 탭이 먼저 보이게(기존=지역별, curTab 기본값 region→all). ②사진 뷰어에서 앞뒤(‹ ›)·스와이프로 이동하면 화질이 나빠지던 문제 — 처음 열 때(openViewer)만 ensurePreview로 원본/preview 화질로 올리고, 앞뒤 이동(viewerPrev/Next)은 renderViewer만 불러 그 사진의 _previewURL이 아직 없으면 썸네일(200px)로 남았음. renderViewer에서 _previewURL 없으면 ensurePreview 후 다시 그려 이동할 때도 원본 화질 표시(공유는 원래 원본이라 정상이었음). ※ 계산·기존경로 무변경. 아래 v270 — [v270·요청] 사진 저장 최적화+설정+쿼터경고+백업/복원. ①저장모델: 지도·목록=썸네일, 사진보기=원본. 원본보관 ON(기본)이면 등록 시 원본만 저장(4096 preview 생략→용량절약), OFF면 4096 preview 저장. HEIC는 원본렌더불가라 preview. 편집(그리기·사진조정)하면 편집본 4096 preview 저장+p.edited=1, 원본 유지. ensurePreview·shareBlob·편집base 모두 편집본/preview→원본→썸네일 폴백. ②설정화면(관리 ⚙): 저장공간 표시(navigator.storage.estimate), 원본보관 ON/OFF(getSettings.keepOriginal·setSettings). ③등록 쿼터초과(QuotaExceededError) 안내 토스트. ④백업/복원: 백업은 '원본포함'(수백MB 경고)/'썸네일+메타'(가벼움·복원시 원본화질 안됨 안내) 선택, JSON(dataURL blob)으로 다운로드, 복원은 jin 파일선택→put 복구. ※ 계산·기존경로 무변경. 아래 v269 — [v269·요청] 사진조정·그리기로 편집해도 원본은 유지(이전 v268은 편집 시 원본 삭제했음). 편집 저장 시 del('originals') 제거 + p.edited=1 플래그(strip 보존). 뷰어 ensurePreview는 p.edited면 originals 건너뛰고 편집 preview 사용, 아니면 원본 사용 → 원본 파일은 저장소에 그대로 남고 화면은 편집본. ※ 계산·기존경로 무변경. 아래 v268 — [v268·요청 사진 2건] ①사진보기 좌우 nav 버튼이 사진에 가리던 것 — ‹(이전) 버튼이 <img>보다 소스순서 앞이라 뒤에 그려지고 img의 will-change:transform 합성레이어가 덮음. .nav에 z-index:5 추가해 사진 앞으로. ②화질 최대치: 등록 시 원본 파일(jpeg/png/webp만·HEIC 제외)을 originals 저장소에 저장하고, 뷰어 ensurePreview가 원본>preview>thumb 순으로 써서 원본 화질로 표시(preview 4096/q0.85는 공유·폴백용 유지). 그리기·사진조정 저장 시 원본 삭제(del originals)해 편집본이 보이게. ⚠️기존 사진은 원본 없음 → 재등록해야 원본화질. ※ 계산·기존경로 무변경. 아래 v267 — [v267·요청 사진 2건] ①사진보기 좌우 nav 버튼: 배경 rgba(255,255,255,.2)→rgba(17,17,17,.62)+흰 테두리+그림자(밝은 사진 위에서 안 보이던 것=「나왔다 안나왔다」 수정). 사진 여러장이면 양쪽 항상 표시(1장이면 숨김)·순환(viewerPrev/Next). 손가락 스와이프: 좌=다음·우=이전(scale<=1일 때, touchstart에 sw기록·touchend에서 dx>55·|dx|>|dy|*1.3·700ms). ②사진화질 더 올림: preview 2560→4096px(원본 대부분 그대로)·q0.82→0.85(onFiles·adjust·drawSave·crop 전부). ⚠️기존 저장 사진은 옛 해상도 그대로 — 새로 등록해야 개선됨. ※ 측정계산·기존경로 무변경. 아래 v266 — [v266·요청] 조사구핀 측정도구 — 농비·농가경제(MEAS_PLOT_TYPES) 조사구 카드에 「📐 측정도구로 재기」 버튼+측정목록 추가. startMeasureForPlot: surveyMeasureState._plotBind={tk,plotId}로 묶어 측정패널 시작(즐겨찾기/조사표 연결 비움). doMeasSave 진입부 분기: _plotBind면 _savePlotMeasure로 rec.areas/lines를 그 조사구 p.measures[](kind area/length·㎡/평·m·createdAt)에 저장(생산량핀 아님). 카드에 측정목록+건별 삭제(areaPlotMeasureDel). _plotBind는 즐겨찾기측정·새조사·툴바측정·닫기에서 해제(오저장 방지). 수정저장은 editing 객체 변형이라 measures 보존. ※ 측정 계산식·기존 측정/즐겨찾기 경로 무변경. 아래 v265 — [v265·요청 4건] ①사진화질: preview 1920px·q0.9→2560px·q0.82(원본에 가깝게·용량 유지/감소)·핀치 확대 최대 5→8배. ②세로사진 잘림 수정 — drawScaled가 EXIF 방향을 수동회전하는데 <img>는 브라우저가 이미 자동 방향적용 → 2중회전=세로 잘림. drawScaled 방향 무시(o=1). ③답례품 '📅 전체월' 버튼 글자 잘림 — .tn-gbtn(30×30 원형) 상속 → width/height auto·nowrap로 수정. ④조사구 종류에 농가경제·어가경제(농비와 완전 동일: 지목 종류·답례품 이름묶기·매월) + 어업(어업생산동향조사, 쌀값과 동일: 종류없음·답례품 3·6·9·12월) 추가(AREA_TYPES·_giftBizList 자동파생·GIFT_MONTHS_BIZ·이름묶기 조건). ※ 기존 함수·데이터·계산 무수정. -->
+<!-- map_v276.html (v276 · TENAR V1.8) · 저장: 2026-12-18 18:58 KST · [v276·요청] 길찾기에 카카오모빌리티 자동차 길찾기 연결(어디고 v5.3과 같은 중계 서버 AWS Lambda odigo-route) — 좌회전 금지 등 회전 제한·실시간 교통 반영, 하루 9,500건까지만(넘으면 그날은 무료 경로 Valhalla→OSRM 자동 전환·요금 없음), 카카오 경로일 때 다른 경로 미리 계산 안 함, 다시 찾기 때 진행 방향 전달. 함께 반영(어디고 v4.5~v5.3 길찾기): 갈림길 넘기기를 경로 위 진행 위치로(고속에서 안내 멈춤 고침), 잘못된 재탐색 고침(선분 거리·2번 연속). ※ 계산식·조사표 전송 로직 무변경. (v275 이하 유지) -->
+<!-- (이전) map_v275.html (v275 · TENAR V1.8) · 저장: 2026-12-18 04:28 KST · [v275·요청] 측정도구·포구도구에서 저장·완료 후 다시 핀을 찍으면 꼭짓점 점·번호가 안 보이고 선만 나오던 문제 수정. 원인=측정 완료(잠금) 때 꼭짓점 레이어(survey-field-vertices·survey-field-vnum·survey-distance-vertices)를 visibility 'none'으로 숨긴 뒤, 새 측정·초기화·새 조사로 다시 그릴 때 'visible'로 되돌리는 호출이 빠져 있었음. 수정=updateFieldGeometry·updateDistanceGeometry 끝에서 applyMeasPointsVisibility()로 현재 잠금상태에 맞춰 표시를 동기화(잠금 아니면 항상 보이게). ※ 좌표·계산·레이어 정의 무변경. 아래 v274 — [v274·요청] 사진추가에 동영상 지원. ①입력 accept에 video/* 추가(갤러리·카메라). ②analyze가 video면 parseExif 생략, <video> 첫프레임으로 200px 썸네일(videoThumb·실패시 ▶플레이스홀더). ③commit: 동영상은 원본 blob을 originals에 저장(preview 없음), isVideo=1. ④뷰어에 <video id=pmvVid> 추가, renderViewer가 isVideo면 video 재생(poster=썸네일)·아니면 img. 동영상은 뷰어 커스텀 스와이프·핀치 끔(네이티브 컨트롤 사용), 사진조정·그리기·회전·자르기 제외. ⑤목록·등록화면 ▶동영상 배지. ⑥위치: 카메라 촬영 동영상은 v273과 동일하게 기기 현재위치 보충(gpsFromDevice), 갤러리 동영상 메타위치 파싱은 미구현. ⚠️동영상 용량 큼(IndexedDB 쿼터·백업 부담), iOS HEVC 등 코덱 미지원시 썸네일/재생 실패 가능. ※ 사진 처리·EXIF·측정·계산 무변경. 아래 v273 — [v273·요청] 텐아르 사진추가에서 카메라로 찍으면 위치(메타)정보가 안 들어가던 문제. 원인=iOS(및 안드)는 웹 <input capture>로 촬영한 사진에서 GPS EXIF를 제거함(기기 카메라앱 사진만 GPS 기록) → parseExif가 좌표 못찾아 hasGps=0. 수정: 카메라 촬영 경로(_cin→cin)만 촬영 순간 navigator.geolocation.getCurrentPosition으로 기기 현재위치를 받아, EXIF에 GPS 없으면 그 좌표를 사진 위치로 보충(gpsFromDevice=1, 날짜도 없으면 현재로). 갤러리(_fin→fin) 사진은 종전대로 EXIF 그대로(현위치 안 붙임). 등록화면 배지 'GPS'/'현위치' 구분, 안내문구 갱신. getDeviceLoc 헬퍼·onFiles/analyze에 fromCam 인자 추가. ※ EXIF파싱·압축·저장·공유·측정·계산 무변경. 위치권한 필요. 아래 v272 — [v272·요청] 안드로이드 크롬·설치앱에서 오른쪽 하단 현재위치(#btnLoc) 버튼이 브라우저 하단 주소/네비게이션 바에 가리던 문제(아이폰은 정상). 원인=안드로이드는 env(safe-area-inset-bottom)이 0으로 와서 기존 26px 여백으로는 부족. 수정: UA로 안드로이드면 html.is-android 클래스 부여 → 오른쪽 버튼열(#bottomBtns) bottom을 safe-area+74px(기존 26px→+48px)로 올려 현재위치 버튼이 하단바 위로. 아이폰은 is-android 없어 그대로. ※ CSS 1곳+UA감지 1줄만 추가, 버튼 동작·지도·계산 무변경. 아래 v271 — [v271·요청 사진 2건] ①사진 관리를 열면 「전체」 탭이 먼저 보이게(기존=지역별, curTab 기본값 region→all). ②사진 뷰어에서 앞뒤(‹ ›)·스와이프로 이동하면 화질이 나빠지던 문제 — 처음 열 때(openViewer)만 ensurePreview로 원본/preview 화질로 올리고, 앞뒤 이동(viewerPrev/Next)은 renderViewer만 불러 그 사진의 _previewURL이 아직 없으면 썸네일(200px)로 남았음. renderViewer에서 _previewURL 없으면 ensurePreview 후 다시 그려 이동할 때도 원본 화질 표시(공유는 원래 원본이라 정상이었음). ※ 계산·기존경로 무변경. 아래 v270 — [v270·요청] 사진 저장 최적화+설정+쿼터경고+백업/복원. ①저장모델: 지도·목록=썸네일, 사진보기=원본. 원본보관 ON(기본)이면 등록 시 원본만 저장(4096 preview 생략→용량절약), OFF면 4096 preview 저장. HEIC는 원본렌더불가라 preview. 편집(그리기·사진조정)하면 편집본 4096 preview 저장+p.edited=1, 원본 유지. ensurePreview·shareBlob·편집base 모두 편집본/preview→원본→썸네일 폴백. ②설정화면(관리 ⚙): 저장공간 표시(navigator.storage.estimate), 원본보관 ON/OFF(getSettings.keepOriginal·setSettings). ③등록 쿼터초과(QuotaExceededError) 안내 토스트. ④백업/복원: 백업은 '원본포함'(수백MB 경고)/'썸네일+메타'(가벼움·복원시 원본화질 안됨 안내) 선택, JSON(dataURL blob)으로 다운로드, 복원은 jin 파일선택→put 복구. ※ 계산·기존경로 무변경. 아래 v269 — [v269·요청] 사진조정·그리기로 편집해도 원본은 유지(이전 v268은 편집 시 원본 삭제했음). 편집 저장 시 del('originals') 제거 + p.edited=1 플래그(strip 보존). 뷰어 ensurePreview는 p.edited면 originals 건너뛰고 편집 preview 사용, 아니면 원본 사용 → 원본 파일은 저장소에 그대로 남고 화면은 편집본. ※ 계산·기존경로 무변경. 아래 v268 — [v268·요청 사진 2건] ①사진보기 좌우 nav 버튼이 사진에 가리던 것 — ‹(이전) 버튼이 <img>보다 소스순서 앞이라 뒤에 그려지고 img의 will-change:transform 합성레이어가 덮음. .nav에 z-index:5 추가해 사진 앞으로. ②화질 최대치: 등록 시 원본 파일(jpeg/png/webp만·HEIC 제외)을 originals 저장소에 저장하고, 뷰어 ensurePreview가 원본>preview>thumb 순으로 써서 원본 화질로 표시(preview 4096/q0.85는 공유·폴백용 유지). 그리기·사진조정 저장 시 원본 삭제(del originals)해 편집본이 보이게. ⚠️기존 사진은 원본 없음 → 재등록해야 원본화질. ※ 계산·기존경로 무변경. 아래 v267 — [v267·요청 사진 2건] ①사진보기 좌우 nav 버튼: 배경 rgba(255,255,255,.2)→rgba(17,17,17,.62)+흰 테두리+그림자(밝은 사진 위에서 안 보이던 것=「나왔다 안나왔다」 수정). 사진 여러장이면 양쪽 항상 표시(1장이면 숨김)·순환(viewerPrev/Next). 손가락 스와이프: 좌=다음·우=이전(scale<=1일 때, touchstart에 sw기록·touchend에서 dx>55·|dx|>|dy|*1.3·700ms). ②사진화질 더 올림: preview 2560→4096px(원본 대부분 그대로)·q0.82→0.85(onFiles·adjust·drawSave·crop 전부). ⚠️기존 저장 사진은 옛 해상도 그대로 — 새로 등록해야 개선됨. ※ 측정계산·기존경로 무변경. 아래 v266 — [v266·요청] 조사구핀 측정도구 — 농비·농가경제(MEAS_PLOT_TYPES) 조사구 카드에 「📐 측정도구로 재기」 버튼+측정목록 추가. startMeasureForPlot: surveyMeasureState._plotBind={tk,plotId}로 묶어 측정패널 시작(즐겨찾기/조사표 연결 비움). doMeasSave 진입부 분기: _plotBind면 _savePlotMeasure로 rec.areas/lines를 그 조사구 p.measures[](kind area/length·㎡/평·m·createdAt)에 저장(생산량핀 아님). 카드에 측정목록+건별 삭제(areaPlotMeasureDel). _plotBind는 즐겨찾기측정·새조사·툴바측정·닫기에서 해제(오저장 방지). 수정저장은 editing 객체 변형이라 measures 보존. ※ 측정 계산식·기존 측정/즐겨찾기 경로 무변경. 아래 v265 — [v265·요청 4건] ①사진화질: preview 1920px·q0.9→2560px·q0.82(원본에 가깝게·용량 유지/감소)·핀치 확대 최대 5→8배. ②세로사진 잘림 수정 — drawScaled가 EXIF 방향을 수동회전하는데 <img>는 브라우저가 이미 자동 방향적용 → 2중회전=세로 잘림. drawScaled 방향 무시(o=1). ③답례품 '📅 전체월' 버튼 글자 잘림 — .tn-gbtn(30×30 원형) 상속 → width/height auto·nowrap로 수정. ④조사구 종류에 농가경제·어가경제(농비와 완전 동일: 지목 종류·답례품 이름묶기·매월) + 어업(어업생산동향조사, 쌀값과 동일: 종류없음·답례품 3·6·9·12월) 추가(AREA_TYPES·_giftBizList 자동파생·GIFT_MONTHS_BIZ·이름묶기 조건). ※ 기존 함수·데이터·계산 무수정. -->
 <!-- (이전)  map_v263.html (v263 · TENAR V1.8) · 저장: 2026-11-27 17:09 KST · [v263·요청 사진 4건] ①뷰어에 「⬅️ 뒤로」 버튼 추가(하단 버튼줄 맨앞, 상단 뒤로와 동일 동작). ②뷰어 사진 손가락 핀치 확대·이동·더블탭 토글(_vz transform, 넘길 때·열 때 리셋). ③사진 수정의 '지역'칸에 지번까지 표시·저장(p.addr 전체주소, saveEdit가 p.addr 유지+시도/시군구/읍면동/리 파싱). ④사진에 그리기(펜·글씨) 추가 — 뷰어 「🖊 그리기」→캔버스에 펜(색6·굵기3)·글씨·되돌리기·전체지우기, 저장 시 그림을 합성해 thumb/preview 재생성→공유 시 그림도 함께 나감(sharePhoto·선택공유 공통). ※ 뒤로가기 버튼 이미지는 여전히 미첨부. 기존 함수·데이터 무수정. -->
 <!-- (이전)  map_v262.html (v262 · TENAR V1.8) · 저장: 2026-11-27 16:01 KST · [v262·요청 사진 3건] ①뷰어 좌우 탐색=전체 사진 '등록(저장)순'(createdAt)으로 통일(지도마커·목록 어디서 열든 openViewerAll→photosOrdered). ②화질 향상: 프리뷰 1280→1920·q0.8→0.9(등록 analyze·자르기 regenPending·사진조정 adjustApply), 사진조정 표시 1100→1600(기존 저장 사진은 1280이라 재등록/재조정 때 개선). ③사진관리 다중선택: 목록에 「☑ 선택」→전체선택/선택해제·선택 공유(여러 파일 navigator.share)·선택 삭제(확인). ※ 뒤로가기 버튼 이미지는 이번 메시지에 미첨부. 기존 함수·데이터 무수정. -->
 <!-- (이전)  map_v261.html (v261 · TENAR V1.8) · 저장: 2026-11-27 15:40 KST · [v261·요청 사진 5건] ①사진 지역에 지번까지(뷰어 열 때 지번 없는 기존 사진은 revGeo로 주소 보충). ②★사진핀 세로 일렬 버그 수정 — 원인=.pm-mk에 position:relative가 maplibre .maplibregl-marker{position:absolute}를 덮어써 마커가 문서흐름으로 세로로 쌓임(좌표는 정상). position 제거→작물핀처럼 정확 위치. ③사진조정: 회전버튼이 화면에 즉시 반영(adjMakeUrl), 자르기 모서리(●) 드래그로 자유롭게+슬라이더 유지, 등록 때도 동일(attachCrop), 등록 최대 30장·순차처리. ④뷰어 뒤로가기: 들어온 경로대로(지도에서=지도로 닫기, 사진관리에서=관리로). ⑤상단 흐림은 코드상 black(v259)이나 iOS는 설치시점 status-bar 캐시—홈화면 앱 삭제 후 재설치 필요. 여러 장 올려도 뷰어 꽉 차게(작게 등록 보완). ※ 기존 함수·데이터 무수정. -->
@@ -6892,15 +6893,19 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
     }, 1400);
   }
   /* ===================================================================
-     [v197] 텐아르 지도 안 길찾기 — 어디고 길찾기(js/nav.js)를 옮겨 씀
-     · 경로 4가지(추천=고속도로+최단·고속도로 우선·최단거리·무료도로) Valhalla 공개 서버 → 실패 시 OSRM
-     · 검색어로 출발·도착, 음성 안내, 자동차·3D·지나온 길 지우기·벗어나면 다시 탐색, 아래쪽 남은 시간·거리·도착 예정, 단속카메라(공공데이터 파일)
+     [v276] 텐아르 지도 안 길찾기 — 어디고 길찾기(js/nav.js)를 옮겨 씀
+     · 경로: 카카오모빌리티 자동차 길찾기(중계 서버 KAKAO_RELAY, 하루 9,500건까지) → 실패·한도 초과면 Valhalla → OSRM
+     · 경로 4가지, 검색어로 출발·도착, 음성 안내, 자동차·3D·지나온 길 지우기·벗어나면 다시 탐색, 아래쪽 남은 시간·거리·도착 예정, 단속카메라(공공데이터 파일)
      · 도착하면 조사표 열기 / 포구도구 시작 버튼 (저장 핀일 때)
      =================================================================== */
   (function () {
   'use strict';
   var OSRM = 'https://router.project-osrm.org/route/v1/driving/';
   var VALHALLA = 'https://valhalla1.openstreetmap.de/route';
+  /* v5.3 카카오 길찾기 중계 서버 주소 (Cloudflare Worker). 비어 있으면 카카오를 쓰지 않음. 키는 중계 서버에만 있음 */
+  var KAKAO_RELAY = 'https://zx2y566rc3m73wmtfmvsqmrjdi0mpbyx.lambda-url.ap-northeast-2.on.aws';
+  var KAKAO_OFF_KEY = 'tenar_kakaoRouteOff';   /* 한도 초과한 날(한국 날짜) — 그날은 카카오를 부르지 않음 */
+  var KPRI = { mix: ['RECOMMEND', ''], hw: ['TIME', ''], short: ['DISTANCE', ''], free: ['RECOMMEND', 'toll'] };
   var MODES = [
     { id: 'mix', name: '추천', sub: '고속도로+최단', opt: { use_highways: 1, use_distance: 0.7 } },   /* v4.2: 고속도로 우선 + 거리 비중 0.7 */
     { id: 'hw', name: '고속도로 우선', opt: { use_highways: 1, use_tolls: 1 } },
@@ -7070,12 +7075,13 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
     route(a, b, me).then(function (r) {
       if (!r) return;
       st.alt[me] = r; useRoute(r); fitRoute(); open();
-      var rest = MODES.filter(function (m) { return m.id !== me && !st.alt[m.id]; }), k = 0;
+      /* 카카오 경로면 다른 경로는 미리 계산하지 않음(무료 한도 아끼기) — 버튼을 누를 때 계산 */
+      var rest = r.src === 'kakao' ? [] : MODES.filter(function (m) { return m.id !== me && !st.alt[m.id]; }), k = 0;
       (function next() {
         if (k >= rest.length || st.start !== a || st.end !== b) return;
         var m = rest[k++];
         setTimeout(function () {
-          route(a, b, m.id, true).then(function (r2) {
+          route(a, b, m.id, true, true).then(function (r2) {
             if (r2 && st.start === a && st.end === b) { st.alt[m.id] = r2; var bt = document.querySelector('.nv-mode[data-mode="' + m.id + '"] small'); if (bt) bt.textContent = fmtD(r2.distance) + ' · ' + fmtT(r2.duration); }
             next();
           });
@@ -7085,7 +7091,7 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
   }
   function summaryHtml() {
     var r = st.route;
-    return '<div class="gift-sum">🚗 <b>' + esc(modeOf(r.mode).name) + '</b> · <b>' + fmtD(r.distance) + '</b> · 약 <b>' + fmtT(r.duration) + '</b> <small class="muted">(교통 상황 미반영' + (r.src === 'osrm' ? ' · 보조 서버(빠른 길)' : '') + ')</small></div>' +
+    return '<div class="gift-sum">🚗 <b>' + esc(modeOf(r.mode).name) + '</b> · <b>' + fmtD(r.distance) + '</b> · 약 <b>' + fmtT(r.duration) + '</b> <small class="muted">(' + (r.src === 'kakao' ? '카카오 경로 · 실시간 교통·회전 제한 반영' : '교통 상황 미반영' + (r.src === 'osrm' ? ' · 보조 서버(빠른 길)' : '') + (KAKAO_RELAY && lsGet(KAKAO_OFF_KEY, '') === kstDay() ? ' · 오늘 카카오 무료 한도 다 씀' : KAKAO_RELAY && kakaoFailAt ? ' · 카카오 연결 안 됨' : '')) + ')</small></div>' +
       '<div class="row"><button class="btn primary" id="nvStart" style="flex:1">▶ 안내 시작 (핀 함께 보기)</button><button class="btn" id="nvFit">경로 전체 보기</button></div>' +
       '<label class="chk-all"><input type="checkbox" id="nvVoice"' + (st.voice ? ' checked' : '') + '> 🔊 음성 안내</label>' +
       '<label class="chk-all"><input type="checkbox" id="nvHz"' + (st.hzOn ? ' checked' : '') + '> 📷 단속카메라·과속방지턱 표시·알림 <small class="muted" id="nvHzN">' + hzText() + '</small></label>' +
@@ -7146,10 +7152,49 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
         steps: (r.legs[0] && r.legs[0].steps || []).filter(function (s) { return s.maneuver; }).map(function (s) { var t = osrmText(s); return { text: t[0], voice: t[0], icon: t[1], distance: s.distance, time: s.duration || 0, loc: s.maneuver.location }; }) };
     });
   }
-  function route(a, b, mode, quiet) {
+  function kstDay() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
+  var kakaoFailAt = 0;   /* 연결 오류가 나면 10분 동안 카카오를 다시 부르지 않음 (한도 아끼기) */
+  function kakaoReady() { return !!KAKAO_RELAY && lsGet(KAKAO_OFF_KEY, '') !== kstDay() && Date.now() - kakaoFailAt > 600000; }
+  /* 카카오 안내 타입 → 화살표 (문서 guide type 표) */
+  function kIcon(t) {
+    if (t === 100) return '🚗'; if (t === 101) return '🏁'; if (t === 1000) return '📍';
+    if (t === 1 || t === 26 || t === 25 || t === 24) return '↰'; if (t === 2 || t === 20 || t === 21 || t === 22) return '↱';
+    if (t === 5 || t === 27 || t === 28 || t === 82 || t === 8 || t === 11 || t === 43 || t === 46 || t === 48) return '↖';
+    if (t === 6 || t === 18 || t === 19 || t === 83 || t === 9 || t === 12 || t === 44 || t === 47 || t === 49) return '↗';
+    if (t === 3) return '↶'; if ((t >= 30 && t <= 41) || (t >= 70 && t <= 81)) return '⟳';
+    return '↑';
+  }
+  /* 카카오모빌리티 자동차 길찾기 — 회전 금지·실시간 교통 반영. 화면 형식(coords·steps)으로 바꿔 돌려줌 */
+  function kakao(a, b, mode) {
+    var pm = KPRI[mode] || KPRI.mix;
+    var o = a.lng.toFixed(6) + ',' + a.lat.toFixed(6) + (a.cur && st.guiding && isFinite(st.carH) ? ',angle=' + Math.round(st.carH) % 360 : '');
+    var q = 'origin=' + encodeURIComponent(o) + '&destination=' + encodeURIComponent(b.lng.toFixed(6) + ',' + b.lat.toFixed(6)) + '&priority=' + pm[0] + (pm[1] ? '&avoid=' + pm[1] : '');
+    return fetch(KAKAO_RELAY.replace(/\/$/, '') + '/directions?' + q).then(function (r) {
+      if (r.status === 429) { lsSet(KAKAO_OFF_KEY, kstDay()); return null; }   /* 오늘 무료 한도 다 씀 → 오늘은 무료 경로 */
+      if (!r.ok) { if (r.status >= 500) kakaoFailAt = Date.now(); return null; }
+      return r.json();
+    }).then(function (d) {
+      var rt = d && d.routes && d.routes[0];
+      if (!rt || rt.result_code !== 0) return null;
+      var c = [], steps = [], gs = [];
+      (rt.sections || []).forEach(function (sec) {
+        (sec.roads || []).forEach(function (rd) { var v = rd.vertexes || []; for (var i = 0; i + 1 < v.length; i += 2) { var p = [v[i], v[i + 1]]; var l = c[c.length - 1]; if (!l || l[0] !== p[0] || l[1] !== p[1]) c.push(p); } });
+        gs = gs.concat(sec.guides || []);
+      });
+      if (c.length < 2) return null;
+      gs.forEach(function (g, i) {
+        var nx = gs[i + 1], txt = g.guidance || g.name || '';
+        if (g.type === 101) txt = '목적지 도착';
+        steps.push({ text: txt, voice: txt, icon: kIcon(g.type), distance: nx ? nx.distance || 0 : 0, time: nx ? nx.duration || 0 : 0, loc: [g.x, g.y] });
+      });
+      return { src: 'kakao', mode: mode, distance: rt.summary.distance, duration: rt.summary.duration, coords: c, steps: steps };
+    });
+  }
+  function route(a, b, mode, quiet, noKakao) {
     if (!a || !b) return Promise.resolve(null);
     if (!quiet) A().toast('경로를 계산하는 중…');
-    return valhalla(a, b, mode).catch(function () { return null; }).then(function (r) {
+    var first = !noKakao && kakaoReady() ? kakao(a, b, mode).catch(function () { kakaoFailAt = Date.now(); return null; }) : Promise.resolve(null);
+    return first.then(function (r) { return r || valhalla(a, b, mode); }).catch(function () { return null; }).then(function (r) {
       return r || osrm(a, b, mode).catch(function () { return null; });
     }).then(function (r) {
       if (!r && !quiet) A().toast('경로를 찾지 못했습니다 (인터넷 확인, 도로에서 너무 먼 위치일 수 있습니다)');
@@ -7428,15 +7473,6 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
   window.TenarNav = { open: open };
 })();
 
-  /* [v197] 길찾기 검색: 내 핀 → 카카오 주소·지번(geocodeBest) → 카카오 장소(상호·건물) */
-  function tnNavSearch(q) {
-    var k = q.toLowerCase();
-    var mine = tnNavPlaces().filter(function (p) { return (p.name + ' ' + p.addr).toLowerCase().indexOf(k) >= 0; }).slice(0, 8)
-      .map(function (p) { return { kind: '내 핀', name: p.name, addr: p.addr, lat: p.lat, lng: p.lng }; });
-    var g = geocodeBest(q).then(function (h) { return h ? [{ kind: '주소', name: h.parcel || h.road || q, addr: h.road || '', lat: h.lat, lng: h.lng }] : []; }, function () { return []; });
-    var kw = requestKakaoKeyword(q).then(function (l) { return (l || []).map(function (r) { return { kind: '장소', name: r.title, addr: r.road || r.parcel, lat: r.lat, lng: r.lng }; }); }, function () { return []; });
-    return Promise.all([g, kw]).then(function (r) { return mine.concat(r[0], r[1]); });
-  }
   /* [v196] 길찾기 「내 핀에서 고르기」 목록 = 저장 핀(생산량) + 조사구(작물재배·가축·축비 …) */
   function tnNavPlaces() {
     var out = [];
