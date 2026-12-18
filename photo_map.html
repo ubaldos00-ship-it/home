@@ -1,4 +1,5 @@
-<!-- photo_map.html (v3) · 저장: 2026-12-19 06:44 KST · [v3·요청] 백업 저장 방식 개선(iOS) — 기존 a[download] 방식은 아이폰에서 QuickLook 미리보기로 떠서 "기타 → 파일에 저장" 2단계를 거쳐야 했음. 개선: 백업 파일을 만든 뒤 "📤 저장/공유" 버튼을 띄우고, 그 버튼을 누른 순간(새 사용자 제스처)에 navigator.share({files})로 시스템 공유창을 연다 → "파일에 저장"이 바로 1단계로 보임. 비동기 변환 뒤 공유라 제스처 만료(NotAllowedError)를 피하려 변환을 먼저 끝내고 버튼을 보여줌. 공유 미지원 기기(PC 등)는 종전처럼 바로 내려받기. "그냥 내려받기" 버튼도 함께 제공. ※ 백업 데이터·복원·지도·등록 동작 무수정. -->
+<!-- photo_map.html (v4) · 저장: 2026-12-19 07:15 KST · [v4·요청] 사진지도 개선 묶음 — ① 상단 헤더가 iOS 상태바에 가려지던 문제: header 상단 여백에 env(safe-area-inset-top) 추가. ② 마커를 화면에 보이는 지역만이 아니라 전체 표시(뷰포트 필터 제거, 상한 800), 화면격자(CELL=70) 클러스터로 축소=대표+갯수·확대=분리. ③ 묶음 대표를 누르면 전체 사진(촬영순)에서 좌우로 넘길 수 있게(openViewerAll, 종전엔 그 셀 그룹만). ④ 뷰어에서 넘길 때도 확대본(최대 1280px) 로드(썸네일로 작게 남지 않게). ⑤ 수정 버튼: 뷰어(z60)가 수정시트(z51)를 가려 안 눌리던 문제 — editPhoto에서 뷰어 먼저 닫음. ⑥ 레이어: 지도 배경 전환 칩(일반→위성→하이브 순환), 목록을 전체/지역별/작물별 탭 + 연도·작물·위치 필터로 확장. ※ 조사구·생산량 핀 표시, 측정도구는 다음 단계. -->
+<!-- (이전)  photo_map.html (v3) · 저장: 2026-12-19 06:44 KST · [v3·요청] 백업 저장 방식 개선(iOS) — 기존 a[download] 방식은 아이폰에서 QuickLook 미리보기로 떠서 "기타 → 파일에 저장" 2단계를 거쳐야 했음. 개선: 백업 파일을 만든 뒤 "📤 저장/공유" 버튼을 띄우고, 그 버튼을 누른 순간(새 사용자 제스처)에 navigator.share({files})로 시스템 공유창을 연다 → "파일에 저장"이 바로 1단계로 보임. 비동기 변환 뒤 공유라 제스처 만료(NotAllowedError)를 피하려 변환을 먼저 끝내고 버튼을 보여줌. 공유 미지원 기기(PC 등)는 종전처럼 바로 내려받기. "그냥 내려받기" 버튼도 함께 제공. ※ 백업 데이터·복원·지도·등록 동작 무수정. -->
 <!-- (이전)  photo_map.html (v2) · 저장: 2026-12-19 06:16 KST · [v2·요청] 백업·복원 추가 — 설정 화면에 백업/복원 기능 신설. ① 전체 백업: 사진 이미지(썸네일·확대본·원본)까지 전부 JSON 파일로 저장. ② 정보만 백업: 작물명·위치·날짜·메모 등 메타 정보만 저장(사진 이미지 제외). 정보만 선택 시 "사진 이미지는 포함 안 됨, 기기 사진 삭제되면 복구 불가" 경고 표시. ③ 복원: JSON 파일을 읽어 기존 데이터에 병합(같은 id는 덮어쓰기). 다운로드는 Blob 링크, 복원은 파일 선택. 기존 등록·지도·갤러리 동작 무수정. -->
 <!-- (이전)  photo_map.html (v1) · 저장: 2026-11-26 09:42 KST · [v1·요청 1단계] 사진 지도 — IndexedDB(tenarPhotoDB) 기반 독립 모듈. 사진 등록(가져오기·촬영·일괄+EXIF GPS/날짜/방향 추출)·썸네일/확대 압축(Blob)·지도 썸네일 레이어+격자 클러스터·마커 팝업 갤러리(좌우)·GPS없는 사진 위치지정·작물/메모/삭제. 기존 TENaR 파일 무수정, 별도 DB. 갤러리격자·필터·조사구연동·백업·저장관리상세는 다음 단계. -->
 <!doctype html>
@@ -14,7 +15,7 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--txt);background:var(--bg);}
   #app{display:flex;flex-direction:column;height:100%;}
-  header{background:var(--g800);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 12px;flex:0 0 auto;}
+  header{background:var(--g800);color:#fff;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;flex:0 0 auto;}
   header .ttl{font-size:17px;font-weight:800;flex:1;}
   header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:9px;padding:8px 10px;font-size:14px;font-weight:700;}
   header button:active{transform:scale(.96);}
@@ -90,6 +91,7 @@
     <div id="map"></div>
     <div class="toolbar">
       <button class="chip on" id="chipPhoto">사진 표시</button>
+      <button class="chip" id="chipBase">🗺 일반</button>
       <button class="chip" id="chipCount">0장</button>
     </div>
     <div class="fab-col">
@@ -346,16 +348,17 @@ function initMap(){
   map.on('click',function(e){ if(_pendPickLoc) finishPickLoc(e.lngLat); });
 }
 
-/* 화면공간 격자 클러스터 — 썸네일 마커 + 묶음 수 */
+/* 화면공간 격자 클러스터 — 전체 사진 표시(뷰포트 제한 없음).
+   축소하면 가까운 사진이 한 셀로 묶여 대표 1장+갯수, 확대하면 셀이 나뉘어 분리된다.
+   클릭하면 전체 사진 목록(촬영순)에서 그 대표 사진부터 좌우로 넘길 수 있다. */
 function refreshMarkers(){
   if(!map||!map.loaded()) return;   /* 스타일 로드 전 project() 에러 방지 */
   _markers.forEach(function(m){m.remove();}); _markers=[];
   if(!_showPhotos) return;
   var gps=_photos.filter(function(p){return p.hasGps&&isFinite(p.lat)&&isFinite(p.lon);});
-  var b=map.getBounds();
-  var vis=gps.filter(function(p){ return p.lon>=b.getWest()&&p.lon<=b.getEast()&&p.lat>=b.getSouth()&&p.lat<=b.getNorth(); });
-  var CELL=68, cells={};
-  vis.forEach(function(p){
+  if(gps.length>800) gps=gps.slice(0,800);   /* 과다 마커 상한 */
+  var CELL=70, cells={};
+  gps.forEach(function(p){
     var pt=map.project([p.lon,p.lat]);
     var cx=Math.floor(pt.x/CELL), cy=Math.floor(pt.y/CELL), k=cx+'_'+cy;
     (cells[k]=cells[k]||[]).push(p);
@@ -365,11 +368,14 @@ function refreshMarkers(){
     var el=document.createElement('div'); el.className='pm-mk';
     el.style.backgroundImage='url('+rep._thumbURL+')';
     if(grp.length>1){ var c=document.createElement('div'); c.className='cnt'; c.textContent=grp.length; el.appendChild(c); }
-    el.onclick=function(ev){ ev.stopPropagation(); openViewer(grp,0); };
+    el.onclick=function(ev){ ev.stopPropagation(); openViewerAll(rep); };
     var mk=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat([rep.lon,rep.lat]).addTo(map);
     _markers.push(mk);
   });
 }
+/* 전체 사진을 촬영순(최신 먼저)으로 정렬 — 뷰어 좌우 탐색 공통 목록 */
+function photosOrdered(){ return _photos.slice().sort(function(a,b){ return (b.ts||0)-(a.ts||0)||(b.createdAt>a.createdAt?1:-1); }); }
+function openViewerAll(rep){ var list=photosOrdered(), idx=0; for(var i=0;i<list.length;i++){ if(list[i].id===rep.id){ idx=i; break; } } openViewer(list,idx); }
 
 /* ===================== 갤러리 뷰어(좌우) ===================== */
 function openViewer(list,idx){
@@ -381,6 +387,7 @@ function renderViewer(){
   var p=_viewerList[_viewerIdx]; if(!p) return;
   var img=document.getElementById('vImg');
   img.src=p._previewURL||p._thumbURL||'';
+  if(!p._previewURL){ ensurePreviewURL(p).then(function(u){ if(u&&_viewerList[_viewerIdx]===p){ p._previewURL=u; img.src=u; } }); }   /* 넘길 때도 확대본(최대 1280px) 로드 — 썸네일로 남지 않게 */
   document.getElementById('vTitle').textContent=(_viewerIdx+1)+' / '+_viewerList.length;
   var loc=[p.sido,p.sigungu,p.emd].filter(Boolean).join(' ')||(p.hasGps?'(좌표만)':'위치 없음');
   document.getElementById('vMeta').innerHTML=
@@ -500,6 +507,7 @@ openViewer=function(list,idx){
 function findPhoto(id){ for(var i=0;i<_photos.length;i++) if(_photos[i].id===id) return _photos[i]; return null; }
 function editPhoto(id){
   var p=findPhoto(id); if(!p) return;
+  document.getElementById('viewer').classList.remove('show');   /* 뷰어(z60)가 수정시트(z51)를 가리던 문제 — 수정 전 뷰어 닫기 */
   var cropOpts=CROPS.map(function(c){return '<option'+(c===p.crop?' selected':'')+'>'+c+'</option>';}).join('');
   var typeOpts=['<option value="">(선택)</option>'].concat(PHOTO_TYPES.map(function(c){return '<option'+(c===p.ptype?' selected':'')+'>'+c+'</option>';})).join('');
   var tgtOpts=['<option value="">(선택)</option>'].concat(SHOT_TARGETS.map(function(c){return '<option'+(c===p.target?' selected':'')+'>'+c+'</option>';})).join('');
@@ -539,17 +547,58 @@ function finishPickLoc(lngLat){
   }).then(function(){ toast('위치 지정됨'); refreshMarkers(); });
 }
 
-/* ===================== 격자 갤러리(기본 목록) ===================== */
+/* ===================== 격자 갤러리(목록·지역별·작물별·필터) ===================== */
+var _galTab='all';               /* all | region | crop */
+var _galF={year:'',crop:'',gps:''};
+function _galApply(list){
+  return list.filter(function(p){
+    if(_galF.year && (p.dateTaken||'').slice(0,4)!==_galF.year) return false;
+    if(_galF.crop && (p.crop||'미분류')!==_galF.crop) return false;
+    if(_galF.gps==='1' && !p.hasGps) return false;
+    if(_galF.gps==='0' && p.hasGps) return false;
+    return true;
+  });
+}
+function _galCell(p){   /* window._gallerySorted에 순서대로 쌓고 그 전역 인덱스로 뷰어 연다 */
+  var i=window._gallerySorted.length; window._gallerySorted.push(p);
+  return '<div class="cell" onclick="openGalleryViewer('+i+')"><img src="'+(p._thumbURL||'')+'">'+
+    '<div class="cap">'+(p.crop||'미분류')+'<br>'+(p.dateTaken||'날짜?')+'<br>'+((p.sigungu||p.sido)||(p.hasGps?'':'위치없음'))+'</div></div>';
+}
+function _galGroup(list,keyFn){   /* keyFn(p) → 그룹명. 그룹 헤더 + 격자 */
+  var groups={}, order=[];
+  list.forEach(function(p){ var k=keyFn(p); if(!(k in groups)){groups[k]=[];order.push(k);} groups[k].push(p); });
+  order.sort(function(a,b){ return a<b?-1:a>b?1:0; });
+  return order.map(function(k){
+    var cells=groups[k].map(_galCell).join('');
+    return '<div style="font-weight:800;margin:12px 0 6px;color:var(--g800)">'+esc(k)+' <span style="color:#8a9880;font-weight:600">'+groups[k].length+'</span></div>'+
+      '<div class="thumb-grid">'+cells+'</div>';
+  }).join('');
+}
 function openGallery(){
   if(!_photos.length){ openSheet('사진 목록','<div class="hint">등록된 사진이 없습니다. ＋ 버튼으로 등록하세요.</div>'); return; }
-  var sorted=_photos.slice().sort(function(a,b){return (b.ts||0)-(a.ts||0)||(b.createdAt>a.createdAt?1:-1);});
-  var cells=sorted.map(function(p,i){
-    return '<div class="cell" onclick="openGalleryViewer('+i+')"><img src="'+(p._thumbURL||'')+'">'+
-      '<div class="cap">'+(p.crop||'미분류')+'<br>'+(p.dateTaken||'날짜?')+'<br>'+((p.sigungu||p.sido)||(p.hasGps?'':'위치없음'))+'</div></div>';
-  }).join('');
-  window._gallerySorted=sorted;
-  openSheet('사진 목록 ('+_photos.length+')','<div class="hint">최신 촬영순. 탭하면 확대·좌우 넘기기.</div><div class="thumb-grid">'+cells+'</div>');
+  window._gallerySorted=[];
+  var base=_galApply(photosOrdered());
+  /* 필터 옵션 */
+  var yrs={},crs={}; _photos.forEach(function(p){ var y=(p.dateTaken||'').slice(0,4); if(y)yrs[y]=1; crs[p.crop||'미분류']=1; });
+  function opt(v,cur){ return '<option value="'+esc(v)+'"'+(cur===v?' selected':'')+'>'+(v||'전체')+'</option>'; }
+  var yrSel='<select onchange="_galSet(\'year\',this.value)"><option value="">전체 연도</option>'+Object.keys(yrs).sort().reverse().map(function(y){return opt(y,_galF.year);}).join('')+'</select>';
+  var crSel='<select onchange="_galSet(\'crop\',this.value)"><option value="">전체 작물</option>'+Object.keys(crs).sort().map(function(c){return opt(c,_galF.crop);}).join('')+'</select>';
+  var gpsSel='<select onchange="_galSet(\'gps\',this.value)"><option value="">위치 전체</option><option value="1"'+(_galF.gps==='1'?' selected':'')+'>위치 있음</option><option value="0"'+(_galF.gps==='0'?' selected':'')+'>위치 없음</option></select>';
+  function tabBtn(k,lbl){ return '<button onclick="_galTabSet(\''+k+'\')" class="'+(_galTab===k?'on':'')+'">'+lbl+'</button>'; }
+  var body;
+  if(!base.length){ body='<div class="hint">조건에 맞는 사진이 없습니다.</div>'; }
+  else if(_galTab==='region'){ body=_galGroup(base,function(p){ return [p.sido,p.sigungu].filter(Boolean).join(' ')||'위치 없음'; }); }
+  else if(_galTab==='crop'){ body=_galGroup(base,function(p){ return p.crop||'미분류'; }); }
+  else { body='<div class="thumb-grid">'+base.map(_galCell).join('')+'</div>'; }
+  var head=
+    '<div class="setbar" style="margin-bottom:8px">'+tabBtn('all','전체')+tabBtn('region','지역별')+tabBtn('crop','작물별')+'</div>'+
+    '<div class="row" style="gap:6px;flex-wrap:wrap">'+yrSel+crSel+gpsSel+'<button class="btn g" style="padding:6px 10px" onclick="_galReset()">초기화</button></div>'+
+    '<div class="hint">표시 '+base.length+' / 전체 '+_photos.length+'장. 탭하면 확대·좌우로 전체 넘기기.</div>';
+  openSheet('사진 목록',head+body);
 }
+function _galSet(k,v){ _galF[k]=v; openGallery(); }
+function _galTabSet(k){ _galTab=k; openGallery(); }
+function _galReset(){ _galF={year:'',crop:'',gps:''}; openGallery(); }
 function openGalleryViewer(i){ closeSheet(); openViewer(window._gallerySorted||_photos,i); }
 
 /* ===================== 설정 ===================== */
@@ -744,6 +793,18 @@ document.getElementById('galBtn').onclick=openGallery;
 document.getElementById('setBtn').onclick=openSettings;
 document.getElementById('locFab').onclick=function(){ if(navigator.geolocation){ navigator.geolocation.getCurrentPosition(function(pos){ map.flyTo({center:[pos.coords.longitude,pos.coords.latitude],zoom:15}); },function(){ toast('위치를 가져올 수 없습니다.'); }); } };
 document.getElementById('chipPhoto').onclick=function(){ _showPhotos=!_showPhotos; this.classList.toggle('on',_showPhotos); refreshMarkers(); };
+/* 지도 배경 레이어 순환: 일반 → 위성 → 하이브(위성+라벨) */
+var _baseMode='base';
+function setBase(mode){
+  _baseMode=mode;
+  function vis(id,on){ try{ map.setLayoutProperty(id,'visibility',on?'visible':'none'); }catch(e){} }
+  vis('base', mode==='base');
+  vis('sat', mode==='sat'||mode==='hyb');
+  vis('hyb', mode==='hyb');
+  var lbl={base:'🗺 일반',sat:'🛰 위성',hyb:'🛰 하이브'}[mode];
+  document.getElementById('chipBase').textContent=lbl;
+}
+document.getElementById('chipBase').onclick=function(){ var nx={base:'sat',sat:'hyb',hyb:'base'}[_baseMode]; setBase(nx); };
 
 /* ===================== 시작 ===================== */
 initMap();
