@@ -1,4 +1,5 @@
-<!-- photo_map.html (v2) · 저장: 2026-12-19 06:16 KST · [v2·요청] 백업·복원 추가 — 설정 화면에 백업/복원 기능 신설. ① 전체 백업: 사진 이미지(썸네일·확대본·원본)까지 전부 JSON 파일로 저장. ② 정보만 백업: 작물명·위치·날짜·메모 등 메타 정보만 저장(사진 이미지 제외). 정보만 선택 시 "사진 이미지는 포함 안 됨, 기기 사진 삭제되면 복구 불가" 경고 표시. ③ 복원: JSON 파일을 읽어 기존 데이터에 병합(같은 id는 덮어쓰기). 다운로드는 Blob 링크, 복원은 파일 선택. 기존 등록·지도·갤러리 동작 무수정. -->
+<!-- photo_map.html (v3) · 저장: 2026-12-19 06:44 KST · [v3·요청] 백업 저장 방식 개선(iOS) — 기존 a[download] 방식은 아이폰에서 QuickLook 미리보기로 떠서 "기타 → 파일에 저장" 2단계를 거쳐야 했음. 개선: 백업 파일을 만든 뒤 "📤 저장/공유" 버튼을 띄우고, 그 버튼을 누른 순간(새 사용자 제스처)에 navigator.share({files})로 시스템 공유창을 연다 → "파일에 저장"이 바로 1단계로 보임. 비동기 변환 뒤 공유라 제스처 만료(NotAllowedError)를 피하려 변환을 먼저 끝내고 버튼을 보여줌. 공유 미지원 기기(PC 등)는 종전처럼 바로 내려받기. "그냥 내려받기" 버튼도 함께 제공. ※ 백업 데이터·복원·지도·등록 동작 무수정. -->
+<!-- (이전)  photo_map.html (v2) · 저장: 2026-12-19 06:16 KST · [v2·요청] 백업·복원 추가 — 설정 화면에 백업/복원 기능 신설. ① 전체 백업: 사진 이미지(썸네일·확대본·원본)까지 전부 JSON 파일로 저장. ② 정보만 백업: 작물명·위치·날짜·메모 등 메타 정보만 저장(사진 이미지 제외). 정보만 선택 시 "사진 이미지는 포함 안 됨, 기기 사진 삭제되면 복구 불가" 경고 표시. ③ 복원: JSON 파일을 읽어 기존 데이터에 병합(같은 id는 덮어쓰기). 다운로드는 Blob 링크, 복원은 파일 선택. 기존 등록·지도·갤러리 동작 무수정. -->
 <!-- (이전)  photo_map.html (v1) · 저장: 2026-11-26 09:42 KST · [v1·요청 1단계] 사진 지도 — IndexedDB(tenarPhotoDB) 기반 독립 모듈. 사진 등록(가져오기·촬영·일괄+EXIF GPS/날짜/방향 추출)·썸네일/확대 압축(Blob)·지도 썸네일 레이어+격자 클러스터·마커 팝업 갤러리(좌우)·GPS없는 사진 위치지정·작물/메모/삭제. 기존 TENaR 파일 무수정, 별도 DB. 갤러리격자·필터·조사구연동·백업·저장관리상세는 다음 단계. -->
 <!doctype html>
 <html lang="ko">
@@ -626,6 +627,31 @@ function downloadBlob(blob,name){
   document.body.appendChild(a); a.click();
   setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); },1500);
 }
+/* 백업 파일 저장: iOS 등 공유 지원 기기는 "📤 저장/공유" 버튼(새 제스처)에서
+   navigator.share({files})로 시스템 공유창 → "파일에 저장" 1단계. 미지원은 바로 내려받기. */
+var _saveFile=null, _saveBlob=null, _saveName='';
+function offerSave(blob,name){
+  var file=null;
+  try{ file=new File([blob],name,{type:'application/json'}); }catch(e){ file=null; }
+  var canShare=!!(file && navigator.canShare && navigator.canShare({files:[file]}));
+  if(!canShare){ downloadBlob(blob,name); return; }
+  _saveFile=file; _saveBlob=blob; _saveName=name;
+  openSheet('백업 파일 저장',
+    '<div class="hint">「📤 저장/공유」를 누르면 공유창이 열립니다. 「파일에 저장」을 고르면 파일 앱에 바로 저장됩니다.</div>'+
+    '<div style="display:flex;flex-direction:column;gap:10px;margin-top:8px">'+
+      '<button class="btn p" onclick="doShareSave()">📤 저장 / 공유</button>'+
+      '<button class="btn g" onclick="doPlainDownload()">⬇ 그냥 내려받기</button>'+
+    '</div>');
+}
+function doShareSave(){
+  if(!_saveFile){ closeSheet(); return; }
+  navigator.share({files:[_saveFile],title:_saveFile.name}).then(function(){ closeSheet(); toast('저장/공유 완료'); })
+    .catch(function(err){
+      if(err&&err.name==='AbortError') return; /* 사용자 취소: 시트 유지 */
+      doPlainDownload();
+    });
+}
+function doPlainDownload(){ if(_saveBlob) downloadBlob(_saveBlob,_saveName); closeSheet(); toast('내려받기 완료'); }
 function backupPhotos(type){
   /* type: 'full'(사진 포함) | 'meta'(정보만) */
   toast('백업 준비 중…');
@@ -642,8 +668,8 @@ function backupPhotos(type){
     return blobJobs.then(function(){
       var json=JSON.stringify(pack);
       var blob=new Blob([json],{type:'application/json'});
-      downloadBlob(blob, backupFileName(type));
-      toast(photos.length+'장 백업 완료');
+      toast(photos.length+'장 준비 완료');
+      offerSave(blob, backupFileName(type));
     });
   }).catch(function(e){ toast('백업 실패: '+(e&&e.message||e)); });
 }
