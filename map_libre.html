@@ -1,3 +1,4 @@
+<!-- map_v281.html (v281 · TENAR V1.8) · 저장: 2026-12-20 00:32 KST · [v281·요청·보안] 기기 자동암호화 열쇠를 localStorage 평문 Base64 보관에서 IndexedDB(__tenar_keyvault) 비추출(extractable:false) CryptoKey 금고로 전환. getDeviceKey만 교체. 기존 열쇠값 그대로 import → 기존 암호화 자료 복호화 동일. 저장+자가검증(재조회+암복호 왕복) 통과 시에만 localStorage 평문 삭제. IndexedDB 미지원·사생활모드 등 실패 시 기존 localStorage 방식 유지(자료 손실 0). 암복호 호출부·공유JSON(PBKDF2) 무변경. -->
 <!-- map_v280.html (v280 · TENAR V1.8) · 저장: 2026-12-19 07:15 KST · [v280·요청] 네비게이션 경로선을 어디고(odigo v5.9)와 동일 굵기로 — nv-route-case(흰 테두리) line-width 줌보간 [8→6,16→13]→[8→8,16→19], nv-route(파랑 #1c7ed6) [8→3.5,16→8]→[8→5,16→13]. 카카오모빌리티 길찾기는 이미 연결돼 있음(v276, KAKAO_RELAY Lambda·route() 카카오 우선). 진행방향 화살표(nv-arrows)·화살표 이미지(arrowImg)는 어디고와 동일이라 변경 없음. ※ 경로 계산·안내·측정·계산 무변경. 아래는 v279 — [v279·요청] 사진 마커 화면격자 클러스터 — 기존엔 같은 좌표만 묶어 가까운 사진이 서로 겹쳐 보였음. 수정: renderMarkers가 화면 픽셀 격자(CELL=max(54, 마커크기+12))로 묶어, 지도를 축소하면 가까운 사진이 한 셀로 모여 대표 1장+갯수(우상단 빨강)로 보이고, 확대하면 셀이 나뉘어 사진이 분리된다. 묶음 대표를 누르면 종전처럼 전체 사진을 등록순으로 좌우 탐색(openViewerAll). moveend마다 재클러스터(기존 바인딩 유지), 줌 중엔 크기만(pmResize). ※ 사진 데이터·뷰어·측정·계산 무변경. 아래는 v278 — [v278·요청] 사진 백업 저장 방식 개선(iOS) — PhotoMod 백업(doBackup)이 a[download]+a.click()이라 아이폰에서 QuickLook 미리보기로 떠서 "기타 → 파일에 저장" 2단계를 거쳐야 했음. 개선: 백업 파일을 만든 뒤 "📤 저장/공유" 버튼을 띄우고, 그 버튼을 누른 순간(새 사용자 제스처)에 navigator.share({files})로 시스템 공유창을 열어 "파일에 저장"이 1단계로 보이게. 비동기 변환 뒤 공유라 제스처 만료(NotAllowedError)를 피하려 변환을 먼저 끝내고 버튼 표시. 공유 미지원 기기는 종전처럼 바로 내려받기. "그냥 내려받기" 버튼도 제공. 추가: 지도 왼쪽 「사진」 버튼(#pmBtn) 이모지를 📷(홈 화면 카메라와 동일)에서 🖼️(그림)로 변경 — 홈 카메라와 구분. ※ 백업 데이터 형식·복원·측정·계산 무변경. 아래는 v277 — [v277·요청] -->
 <!-- (이전) map_v277.html (v277 · TENAR V1.8) · 저장: 2026-12-18 20:00 KST · [v277·요청]브이월드 점검·장애 때 팝업으로 물어본 뒤 전환 — 30초 안에 브이월드 지도 그림 4장 넘게 실패·성공보다 실패가 많으면 「카카오 지도로 보기 / 네이버 지도로 / 임시 지도(OpenStreetMap, 회전 가능) / 그대로 두기(30분 묻지 않음)」. 임시 지도는 브이월드 레이어만 숨기고 「브이월드로 돌아가기」로 복구. 길 안내 중에는 알림만. ※ 계산식·조사표 전송 로직 무변경. (v276 이하 유지) -->
 <!-- (이전) map_v276.html (v276 · TENAR V1.8) · 저장: 2026-12-18 18:58 KST · [v276·요청] 길찾기에 카카오모빌리티 자동차 길찾기 연결(어디고 v5.3과 같은 중계 서버 AWS Lambda odigo-route) — 좌회전 금지 등 회전 제한·실시간 교통 반영, 하루 9,500건까지만(넘으면 그날은 무료 경로 Valhalla→OSRM 자동 전환·요금 없음), 카카오 경로일 때 다른 경로 미리 계산 안 함, 다시 찾기 때 진행 방향 전달. 함께 반영(어디고 v4.5~v5.3 길찾기): 갈림길 넘기기를 경로 위 진행 위치로(고속에서 안내 멈춤 고침), 잘못된 재탐색 고침(선분 거리·2번 연속). ※ 계산식·조사표 전송 로직 무변경. (v275 이하 유지) -->
@@ -205,13 +206,44 @@
   var _rawSet=localStorage.setItem.bind(localStorage);
 
   function generateDeviceKey(){ return bufToB64(crypto.getRandomValues(new Uint8Array(32)).buffer); }
+  var _rawRemove=localStorage.removeItem.bind(localStorage);
+  /* [금고] 기기 자동암호화 열쇠를 비추출 CryptoKey로 IndexedDB(__tenar_keyvault)에 보관.
+     localStorage 평문 Base64는 자가검증(저장 재확인 + 암복호 왕복) 통과 시에만 삭제한다.
+     IndexedDB 미지원·사생활모드 등 실패 시 기존 localStorage 방식 유지 → 자료 손실 0.
+     열쇠 "값"은 그대로 유지(기존 b64 import)라 기존 암호화 자료는 그대로 복호화된다. */
+  var _KV_DB='__tenar_keyvault', _KV_STORE='keys', _KV_ID='device-key-v1';
+  function _kvOpen(){ return new Promise(function(res,rej){ try{ var r=indexedDB.open(_KV_DB,1);
+    r.onupgradeneeded=function(e){ var db=e.target.result; if(!db.objectStoreNames.contains(_KV_STORE)) db.createObjectStore(_KV_STORE); };
+    r.onsuccess=function(e){ res(e.target.result); }; r.onerror=function(){ rej(r.error); };
+  }catch(e){ rej(e); } }); }
+  function _kvGet(){ return _kvOpen().then(function(db){ return new Promise(function(res,rej){ var tx=db.transaction(_KV_STORE,'readonly'); var rq=tx.objectStore(_KV_STORE).get(_KV_ID); rq.onsuccess=function(){ res(rq.result||null); }; rq.onerror=function(){ rej(rq.error); }; }); }); }
+  function _kvPut(key){ return _kvOpen().then(function(db){ return new Promise(function(res,rej){ var tx=db.transaction(_KV_STORE,'readwrite'); var rq=tx.objectStore(_KV_STORE).put(key,_KV_ID); rq.onsuccess=function(){ res(true); }; rq.onerror=function(){ rej(rq.error); }; }); }); }
+  async function _kvSelfTest(key){ var iv=crypto.getRandomValues(new Uint8Array(12)); var probe='__tenar_vault_selftest__';
+    var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv}, key, enc.encode(probe));
+    var pt=dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:iv}, key, ct)); return pt===probe; }
   var _deviceKeyPromise=null;
   function getDeviceKey(){
     if(_deviceKeyPromise) return _deviceKeyPromise;
     _deviceKeyPromise=(async function(){
-      var b64=null; try{ b64=_rawGet(DEVICE_KEY_NAME); }catch(e){}
-      if(!b64){ b64=generateDeviceKey(); try{ _rawSet(DEVICE_KEY_NAME,b64); }catch(e){} }
-      return crypto.subtle.importKey('raw', b64ToBuf(b64), {name:'AES-GCM'}, false, ['encrypt','decrypt']);
+      /* 1) 금고에 비추출 열쇠가 있으면 그것 사용 */
+      try{ var ck=await _kvGet(); if(ck && ck.type==='secret') return ck; }catch(e){}
+      /* 2) 없으면 기존 localStorage 평문(없으면 신규 생성)을 비추출 import */
+      var b64=null, fromLS=false;
+      try{ b64=_rawGet(DEVICE_KEY_NAME); }catch(e){}
+      if(b64){ fromLS=true; } else { b64=generateDeviceKey(); }
+      var key=await crypto.subtle.importKey('raw', b64ToBuf(b64), {name:'AES-GCM'}, false, ['encrypt','decrypt']);
+      /* 3) 금고 저장 + 자가검증 통과 시 금고 열쇠 사용, localStorage 평문은 (있었으면) 삭제 */
+      try{
+        await _kvPut(key);
+        var back=await _kvGet();
+        if(back && back.type==='secret' && await _kvSelfTest(back)){
+          if(fromLS){ try{ _rawRemove(DEVICE_KEY_NAME); }catch(e){} }
+          return back;
+        }
+      }catch(e){}
+      /* 4) 금고 실패 → localStorage 폴백(기존 동작). 신규 열쇠면 localStorage에 보관(손실 방지) */
+      if(!fromLS){ try{ _rawSet(DEVICE_KEY_NAME,b64); }catch(e){} }
+      return key;
     })();
     return _deviceKeyPromise;
   }

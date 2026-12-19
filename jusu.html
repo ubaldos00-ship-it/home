@@ -1,3 +1,4 @@
+<!-- jusu.html (이삭수 계산기) v117 · 저장: 2026-12-20 00:32 KST · [v117·요청·보안] 기기 자동암호화 열쇠를 localStorage 평문 Base64에서 IndexedDB(__tenar_keyvault) 비추출 CryptoKey 금고로 전환. getDeviceKey만 교체(기존 열쇠값 그대로 import). 저장+자가검증 통과 시에만 localStorage 평문 삭제. 실패 시 기존 방식 유지(손실 0). 계산·공유JSON 무변경. -->
 <!-- jusu.html (이삭수 계산기) v116 · 저장: 2026-11-15 08:33 KST · [v116·요청 반응형1차] 태블릿·PC 본문 폭 확장(body min-width:768px→680px·1280px→820px, 모바일 미변경). 아래는 v115 — [v115]공유(JSON) 폴백 먼저 뜨던 문제 수정 — 「📤공유하기 버튼」 모달로 한 번에 공유(tonghab v153과 동일). (v114 이하 유지) -->
 <!-- (이전)  jusu.html (이삭수 계산기) v114 · 저장: 2026-10-12 00:44 KST · [v114] 내보내기(JSON 공유/백업) 암호 규칙 강화 — ①9자리 이상이어야 저장(프롬프트에 "9자리 이상으로 저장하세요" 안내). ②공백(띄어쓰기)이 들어가면 저장 안 됨(안내 멘트 추가). 규칙 위반 시 그 자리에서 다시 입력. 빈칸/취소는 중단. ※ 가져오기는 옛 파일 호환 위해 길이·공백 검증 없음. 통합·청취·지도·주수 공통 적용. 계산 로직 무변경. (v113 이하 유지) -->
 <!-- (이전)  jusu.html (이삭수 계산기) v113 · 저장: 2026-10-12 00:12 KST · [v113] 보안강화(평가기간) — JSON 공유/내보내기 암호: 기본암호 2026 삭제·사용자 직접입력 필수(빈칸이면 중단)·입력암호는 이 세션(RAM)만 기억(미저장)·암호화 미지원 기기 반출 차단. 암호화는 PBKDF2(210,000회)+AES-GCM 유지. ※ tonghab v151 등과 동일 보안개편(v249에서 누락됐던 jusu 반영). 계산 로직 무변경. (v112 이하 유지) -->
@@ -27,13 +28,44 @@
   var _rawSet=localStorage.setItem.bind(localStorage);
 
   function generateDeviceKey(){ return bufToB64(crypto.getRandomValues(new Uint8Array(32)).buffer); }
+  var _rawRemove=localStorage.removeItem.bind(localStorage);
+  /* [금고] 기기 자동암호화 열쇠를 비추출 CryptoKey로 IndexedDB(__tenar_keyvault)에 보관.
+     localStorage 평문 Base64는 자가검증(저장 재확인 + 암복호 왕복) 통과 시에만 삭제한다.
+     IndexedDB 미지원·사생활모드 등 실패 시 기존 localStorage 방식 유지 → 자료 손실 0.
+     열쇠 "값"은 그대로 유지(기존 b64 import)라 기존 암호화 자료는 그대로 복호화된다. */
+  var _KV_DB='__tenar_keyvault', _KV_STORE='keys', _KV_ID='device-key-v1';
+  function _kvOpen(){ return new Promise(function(res,rej){ try{ var r=indexedDB.open(_KV_DB,1);
+    r.onupgradeneeded=function(e){ var db=e.target.result; if(!db.objectStoreNames.contains(_KV_STORE)) db.createObjectStore(_KV_STORE); };
+    r.onsuccess=function(e){ res(e.target.result); }; r.onerror=function(){ rej(r.error); };
+  }catch(e){ rej(e); } }); }
+  function _kvGet(){ return _kvOpen().then(function(db){ return new Promise(function(res,rej){ var tx=db.transaction(_KV_STORE,'readonly'); var rq=tx.objectStore(_KV_STORE).get(_KV_ID); rq.onsuccess=function(){ res(rq.result||null); }; rq.onerror=function(){ rej(rq.error); }; }); }); }
+  function _kvPut(key){ return _kvOpen().then(function(db){ return new Promise(function(res,rej){ var tx=db.transaction(_KV_STORE,'readwrite'); var rq=tx.objectStore(_KV_STORE).put(key,_KV_ID); rq.onsuccess=function(){ res(true); }; rq.onerror=function(){ rej(rq.error); }; }); }); }
+  async function _kvSelfTest(key){ var iv=crypto.getRandomValues(new Uint8Array(12)); var probe='__tenar_vault_selftest__';
+    var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv}, key, enc.encode(probe));
+    var pt=dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:iv}, key, ct)); return pt===probe; }
   var _deviceKeyPromise=null;
   function getDeviceKey(){
     if(_deviceKeyPromise) return _deviceKeyPromise;
     _deviceKeyPromise=(async function(){
-      var b64=null; try{ b64=_rawGet(DEVICE_KEY_NAME); }catch(e){}
-      if(!b64){ b64=generateDeviceKey(); try{ _rawSet(DEVICE_KEY_NAME,b64); }catch(e){} }
-      return crypto.subtle.importKey('raw', b64ToBuf(b64), {name:'AES-GCM'}, false, ['encrypt','decrypt']);
+      /* 1) 금고에 비추출 열쇠가 있으면 그것 사용 */
+      try{ var ck=await _kvGet(); if(ck && ck.type==='secret') return ck; }catch(e){}
+      /* 2) 없으면 기존 localStorage 평문(없으면 신규 생성)을 비추출 import */
+      var b64=null, fromLS=false;
+      try{ b64=_rawGet(DEVICE_KEY_NAME); }catch(e){}
+      if(b64){ fromLS=true; } else { b64=generateDeviceKey(); }
+      var key=await crypto.subtle.importKey('raw', b64ToBuf(b64), {name:'AES-GCM'}, false, ['encrypt','decrypt']);
+      /* 3) 금고 저장 + 자가검증 통과 시 금고 열쇠 사용, localStorage 평문은 (있었으면) 삭제 */
+      try{
+        await _kvPut(key);
+        var back=await _kvGet();
+        if(back && back.type==='secret' && await _kvSelfTest(back)){
+          if(fromLS){ try{ _rawRemove(DEVICE_KEY_NAME); }catch(e){} }
+          return back;
+        }
+      }catch(e){}
+      /* 4) 금고 실패 → localStorage 폴백(기존 동작). 신규 열쇠면 localStorage에 보관(손실 방지) */
+      if(!fromLS){ try{ _rawSet(DEVICE_KEY_NAME,b64); }catch(e){} }
+      return key;
     })();
     return _deviceKeyPromise;
   }
