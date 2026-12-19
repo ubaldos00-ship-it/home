@@ -1,4 +1,5 @@
-<!-- index.html (v123) · 저장: 2026-12-14 01:43 KST · [v123·요청] 개별 조사도구에 「📄 근무지외출장 근거자료 작성기」 직접링크 추가(https://ubaldos00-ship-it.github.io/chuljang/, 새 탭), 이파리 바로 아래. 다른 항목 무변경. -->
+<!-- index.html (v124) · 저장: 2026-12-19 07:15 KST · [v124·요청] 상단 안내바 2종 추가(body 맨 위 정상흐름 삽입, 헤더가 아래로 밀림). ①카카오톡 인앱 브라우저(UA에 KAKAOTALK)로 열리면 파란 바에 「크롬으로 열기」 버튼 — 안드로이드는 intent://…package=com.android.chrome, iOS는 googlechromes:// 스킴. ②iOS이면서 홈화면 미추가(비 standalone)면 주황 바에 7일 자동삭제 경고(사파리 등 브라우저 탭 저장소는 7일 미사용 시 비워질 수 있음, 홈화면 추가·백업 권장) — 「닫기」 누르면 localStorage(tenar_evict_warn_hide_until)로 7일간 숨김. 카톡이면 ②는 생략. 안드로이드 크롬 탭은 7일룰 없어 ②는 iOS만. 기존 메뉴·링크·PWA 내부링크 처리 무변경. -->
+<!-- (이전)  index.html (v123) · 저장: 2026-12-14 01:43 KST · [v123·요청] 개별 조사도구에 「📄 근무지외출장 근거자료 작성기」 직접링크 추가(https://ubaldos00-ship-it.github.io/chuljang/, 새 탭), 이파리 바로 아래. 다른 항목 무변경. -->
 <!-- index.html (v122) · 저장: 2026-12-08 11:48 KST · [v122·요청] 개별 조사도구에 「🍃 이파리」 직접링크 추가(https://baldo-macbookpro.tail236a94.ts.net, 새 탭). 「🎁 경품추첨 응모」 카드·리스너 삭제. 만족도조사·QR모달·다른 항목 무변경. -->
 <!-- index.html (v121) · 저장: 2026-12-02 06:44 KST · [v121·요청] 개별 조사도구에 「😊 텐아르 만족도조사」·「🎁 경품추첨 응모」 추가. 탭하면 QR코드+주소 팝업(기존 「QR코드 공유」와 동일 방식). QR은 주소(만족도 https://m.site.naver.com/2m8QS · 경품 https://m.site.naver.com/2meur)로 즉시 생성(내장 라이브러리 qrcode-generator 1.4.4, 외부·이미지파일 불필요). 다른 항목·구조·기능 무변경. -->
 <!-- index.html (v120) · 저장: 2026-11-26 09:42 KST · [v120·요청] 도구 메뉴에 「📷 사진 지도」(photo_map.html) 항목 추가 — 현장 사진 등록·지도 썸네일·갤러리(1단계). 다른 항목·구조 무변경. -->
@@ -3239,6 +3240,48 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
       function fb(){ try{ var t=document.createElement("textarea"); t.value=curUrl; t.style.position="fixed"; t.style.opacity="0"; document.body.appendChild(t); t.select(); document.execCommand("copy"); document.body.removeChild(t); ok(); }catch(err){ window.prompt("주소를 복사하세요",curUrl); } }
     });
   })();
+</script>
+
+<!-- [v124] 상단 안내바 2종: ①카카오톡 인앱 → 크롬으로 열기, ②iOS 홈화면 미추가 → 7일 자동삭제 경고 -->
+<script>
+(function(){ try{
+  var ua=navigator.userAgent||'';
+  var isIOS=/iP(hone|ad|od)/i.test(ua);
+  var isAndroid=/Android/i.test(ua);
+  var isKakao=/KAKAOTALK/i.test(ua);
+  var sa=(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches))||window.navigator.standalone===true;
+  function bar(bg,html){
+    var d=document.createElement('div');
+    d.style.cssText='position:relative;z-index:9999;background:'+bg+';color:#fff;font-size:13.5px;line-height:1.5;padding:10px 12px;display:flex;align-items:center;gap:10px;';
+    d.innerHTML=html;
+    document.body.insertBefore(d, document.body.firstChild);
+    return d;
+  }
+  /* ① 카카오톡 인앱 브라우저로 열렸을 때 — 크롬으로 열기 버튼 */
+  if(isKakao){
+    var kb=bar('#1f6feb','<div style="flex:1">카카오톡 안에서 열렸습니다. 일부 기능이 제한될 수 있습니다.</div>'+
+      '<button id="_openChrome" style="background:#fff;color:#1f6feb;border:0;border-radius:8px;padding:8px 12px;font-weight:800;font-size:13.5px;white-space:nowrap">크롬으로 열기</button>');
+    kb.querySelector('#_openChrome').onclick=function(){
+      var host=location.host+location.pathname+location.search;
+      if(isAndroid){ location.href='intent://'+host+'#Intent;scheme=https;package=com.android.chrome;end'; }   /* 안드로이드: 크롬 지정 */
+      else if(isIOS){ location.href='googlechromes://'+host; }   /* iOS: 크롬(https) 스킴, 미설치면 동작 안 함 */
+      else { window.open(location.href,'_blank'); }
+    };
+    return;   /* 카톡이면 7일 경고는 생략 — 크롬/외부에서 다시 판단 */
+  }
+  /* ② iOS + 홈화면 미추가(비 standalone) — 7일 자동삭제 경고(닫으면 7일간 숨김) */
+  if(isIOS && !sa){
+    var KEY='tenar_evict_warn_hide_until', until=0;
+    try{ until=+(localStorage.getItem(KEY)||0); }catch(_){}
+    if(Date.now()<until) return;
+    var wb=bar('#b45309','<div style="flex:1">⚠ 홈 화면에 추가하지 않은 상태입니다. 사파리는 이 앱을 7일 넘게 열지 않으면 저장한 사진·조사구 자료를 지울 수 있습니다. 공유 버튼 → “홈 화면에 추가”로 설치하거나, 자주 백업하세요.</div>'+
+      '<button id="_evictX" style="background:rgba(255,255,255,.22);color:#fff;border:0;border-radius:8px;padding:8px 10px;font-weight:800;font-size:13.5px;white-space:nowrap">닫기</button>');
+    wb.querySelector('#_evictX').onclick=function(){
+      try{ localStorage.setItem(KEY, String(Date.now()+7*24*3600*1000)); }catch(_){}
+      if(wb.parentNode) wb.parentNode.removeChild(wb);
+    };
+  }
+}catch(_){} })();
 </script>
 </body>
 </html>
