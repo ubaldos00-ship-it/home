@@ -1,4 +1,4 @@
-<!-- index.html (v124) · 저장: 2026-12-19 07:15 KST · [v124·요청] 상단 안내바 2종 추가(body 맨 위 정상흐름 삽입, 헤더가 아래로 밀림). ①카카오톡 인앱 브라우저(UA에 KAKAOTALK)로 열리면 파란 바에 「크롬으로 열기」 버튼 — 안드로이드는 intent://…package=com.android.chrome, iOS는 googlechromes:// 스킴. ②iOS이면서 홈화면 미추가(비 standalone)면 주황 바에 7일 자동삭제 경고(사파리 등 브라우저 탭 저장소는 7일 미사용 시 비워질 수 있음, 홈화면 추가·백업 권장) — 「닫기」 누르면 localStorage(tenar_evict_warn_hide_until)로 7일간 숨김. 카톡이면 ②는 생략. 안드로이드 크롬 탭은 7일룰 없어 ②는 iOS만. 기존 메뉴·링크·PWA 내부링크 처리 무변경. -->
+<!-- index.html (v125) · 저장: 2026-12-19 07:15 KST · [v125·요청] 7일 자동삭제 경고(②)를 iOS 사파리에서만 띄우게 수정 — 크롬(CriOS)·기타 인앱/타브라우저(FxiOS·EdgiOS·OPiOS·KAKAOTALK·FB·Instagram·Line·NAVER·Daum·Whale)는 제외. 문구가 "사파리는…"이라 사파리 전용으로 한정. ※ iOS 크롬도 WebKit이라 실제 7일 위험은 있으나 사용자 요청으로 사파리만 안내. ①카톡→크롬으로 열기 바는 그대로. 아래는 v124 — [v124·요청] 상단 안내바 2종 추가(body 맨 위 정상흐름 삽입, 헤더가 아래로 밀림). ①카카오톡 인앱 브라우저(UA에 KAKAOTALK)로 열리면 파란 바에 「크롬으로 열기」 버튼 — 안드로이드는 intent://…package=com.android.chrome, iOS는 googlechromes:// 스킴. ②iOS이면서 홈화면 미추가(비 standalone)면 주황 바에 7일 자동삭제 경고(사파리 등 브라우저 탭 저장소는 7일 미사용 시 비워질 수 있음, 홈화면 추가·백업 권장) — 「닫기」 누르면 localStorage(tenar_evict_warn_hide_until)로 7일간 숨김. 카톡이면 ②는 생략. 안드로이드 크롬 탭은 7일룰 없어 ②는 iOS만. 기존 메뉴·링크·PWA 내부링크 처리 무변경. -->
 <!-- (이전)  index.html (v123) · 저장: 2026-12-14 01:43 KST · [v123·요청] 개별 조사도구에 「📄 근무지외출장 근거자료 작성기」 직접링크 추가(https://ubaldos00-ship-it.github.io/chuljang/, 새 탭), 이파리 바로 아래. 다른 항목 무변경. -->
 <!-- index.html (v122) · 저장: 2026-12-08 11:48 KST · [v122·요청] 개별 조사도구에 「🍃 이파리」 직접링크 추가(https://baldo-macbookpro.tail236a94.ts.net, 새 탭). 「🎁 경품추첨 응모」 카드·리스너 삭제. 만족도조사·QR모달·다른 항목 무변경. -->
 <!-- index.html (v121) · 저장: 2026-12-02 06:44 KST · [v121·요청] 개별 조사도구에 「😊 텐아르 만족도조사」·「🎁 경품추첨 응모」 추가. 탭하면 QR코드+주소 팝업(기존 「QR코드 공유」와 동일 방식). QR은 주소(만족도 https://m.site.naver.com/2m8QS · 경품 https://m.site.naver.com/2meur)로 즉시 생성(내장 라이브러리 qrcode-generator 1.4.4, 외부·이미지파일 불필요). 다른 항목·구조·기능 무변경. -->
@@ -3269,8 +3269,10 @@ var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=ne
     };
     return;   /* 카톡이면 7일 경고는 생략 — 크롬/외부에서 다시 판단 */
   }
-  /* ② iOS + 홈화면 미추가(비 standalone) — 7일 자동삭제 경고(닫으면 7일간 숨김) */
-  if(isIOS && !sa){
+  /* ② iOS 사파리 + 홈화면 미추가(비 standalone) — 7일 자동삭제 경고(닫으면 7일간 숨김).
+     크롬(CriOS)·기타 인앱/타브라우저는 제외(문구가 사파리 전용이라). */
+  var isSafari=isIOS && !/CriOS|FxiOS|EdgiOS|OPiOS|KAKAOTALK|FBAN|FBAV|Instagram|Line|NAVER|DaumApps|Whale/i.test(ua);
+  if(isSafari && !sa){
     var KEY='tenar_evict_warn_hide_until', until=0;
     try{ until=+(localStorage.getItem(KEY)||0); }catch(_){}
     if(Date.now()<until) return;
