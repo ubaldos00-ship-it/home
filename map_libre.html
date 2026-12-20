@@ -1,4 +1,5 @@
-<!-- map_v282.html (v282 · TENAR V1.8) · 저장: 2026-12-20 KST · [v282·요청] JSON 내보내기(암호화) 때 암호를 두 번 입력받아 확인 — 규칙(9자리 이상·공백없음) 통과 후 「🔐 암호 확인」 재입력, 두 입력이 다르면 처음부터 다시(틀림 안내). 오타로 복구불가 백업 생기는 것 방지. 가져오기(복호화)는 그대로 1회. 암호 미저장(세션 RAM)·암호화 방식(PBKDF2 210000+AES-GCM) 무변경. -->
+<!-- map_v283.html (v283 · TENAR V1.8) · 저장: 2026-12-21 KST · [v283·요청] 텐아르 지도 안 길찾기를 어디고 v6.5 길찾기와 똑같이 — 🏠 집·🏢 사무실(한 번 누르면 현재 위치에서 바로 출발, ✎로 바꾸기, 저장 키 tenar_navHome/tenar_navWork), 출발 버튼 순서 현재 위치·내 핀·지도에서·검색 / 도착 내 핀·지도에서·검색, 경로 4가지 거리·시간을 카카오로 바로 계산, 안내 화살표 76px·남은 거리 36px, 지도에서 고를 때 주소 3초까지 기다림, 단속카메라 구분(신호·과속·신호+과속, 🚦/📷, 음성에 구분 이름). ※ 조사표·측정·계산 무변경. -->
+<!-- (이전) map_v282.html (v282 · TENAR V1.8) · 저장: 2026-12-20 KST · [v282·요청] JSON 내보내기(암호화) 때 암호를 두 번 입력받아 확인 — 규칙(9자리 이상·공백없음) 통과 후 「🔐 암호 확인」 재입력, 두 입력이 다르면 처음부터 다시(틀림 안내). 오타로 복구불가 백업 생기는 것 방지. 가져오기(복호화)는 그대로 1회. 암호 미저장(세션 RAM)·암호화 방식(PBKDF2 210000+AES-GCM) 무변경. -->
 <!-- map_v281.html (v281 · TENAR V1.8) · 저장: 2026-12-20 00:32 KST · [v281·요청·보안] 기기 자동암호화 열쇠를 localStorage 평문 Base64 보관에서 IndexedDB(__tenar_keyvault) 비추출(extractable:false) CryptoKey 금고로 전환. getDeviceKey만 교체. 기존 열쇠값 그대로 import → 기존 암호화 자료 복호화 동일. 저장+자가검증(재조회+암복호 왕복) 통과 시에만 localStorage 평문 삭제. IndexedDB 미지원·사생활모드 등 실패 시 기존 localStorage 방식 유지(자료 손실 0). 암복호 호출부·공유JSON(PBKDF2) 무변경. -->
 <!-- map_v280.html (v280 · TENAR V1.8) · 저장: 2026-12-19 07:15 KST · [v280·요청] 네비게이션 경로선을 어디고(odigo v5.9)와 동일 굵기로 — nv-route-case(흰 테두리) line-width 줌보간 [8→6,16→13]→[8→8,16→19], nv-route(파랑 #1c7ed6) [8→3.5,16→8]→[8→5,16→13]. 카카오모빌리티 길찾기는 이미 연결돼 있음(v276, KAKAO_RELAY Lambda·route() 카카오 우선). 진행방향 화살표(nv-arrows)·화살표 이미지(arrowImg)는 어디고와 동일이라 변경 없음. ※ 경로 계산·안내·측정·계산 무변경. 아래는 v279 — [v279·요청] 사진 마커 화면격자 클러스터 — 기존엔 같은 좌표만 묶어 가까운 사진이 서로 겹쳐 보였음. 수정: renderMarkers가 화면 픽셀 격자(CELL=max(54, 마커크기+12))로 묶어, 지도를 축소하면 가까운 사진이 한 셀로 모여 대표 1장+갯수(우상단 빨강)로 보이고, 확대하면 셀이 나뉘어 사진이 분리된다. 묶음 대표를 누르면 종전처럼 전체 사진을 등록순으로 좌우 탐색(openViewerAll). moveend마다 재클러스터(기존 바인딩 유지), 줌 중엔 크기만(pmResize). ※ 사진 데이터·뷰어·측정·계산 무변경. 아래는 v278 — [v278·요청] 사진 백업 저장 방식 개선(iOS) — PhotoMod 백업(doBackup)이 a[download]+a.click()이라 아이폰에서 QuickLook 미리보기로 떠서 "기타 → 파일에 저장" 2단계를 거쳐야 했음. 개선: 백업 파일을 만든 뒤 "📤 저장/공유" 버튼을 띄우고, 그 버튼을 누른 순간(새 사용자 제스처)에 navigator.share({files})로 시스템 공유창을 열어 "파일에 저장"이 1단계로 보이게. 비동기 변환 뒤 공유라 제스처 만료(NotAllowedError)를 피하려 변환을 먼저 끝내고 버튼 표시. 공유 미지원 기기는 종전처럼 바로 내려받기. "그냥 내려받기" 버튼도 제공. 추가: 지도 왼쪽 「사진」 버튼(#pmBtn) 이모지를 📷(홈 화면 카메라와 동일)에서 🖼️(그림)로 변경 — 홈 카메라와 구분. ※ 백업 데이터 형식·복원·측정·계산 무변경. 아래는 v277 — [v277·요청] -->
 <!-- (이전) map_v277.html (v277 · TENAR V1.8) · 저장: 2026-12-18 20:00 KST · [v277·요청]브이월드 점검·장애 때 팝업으로 물어본 뒤 전환 — 30초 안에 브이월드 지도 그림 4장 넘게 실패·성공보다 실패가 많으면 「카카오 지도로 보기 / 네이버 지도로 / 임시 지도(OpenStreetMap, 회전 가능) / 그대로 두기(30분 묻지 않음)」. 임시 지도는 브이월드 레이어만 숨기고 「브이월드로 돌아가기」로 복구. 길 안내 중에는 알림만. ※ 계산식·조사표 전송 로직 무변경. (v276 이하 유지) -->
@@ -1670,6 +1671,16 @@ TenarSecureStore.init('map',
 .tn-navbar[hidden] { display: none; }
 .tn-navbar .nv-main { display: flex; align-items: center; gap: 8px; }
 .tn-navbar .nv-turn { font-size: 26px; width: 36px; text-align: center; }
+/* [v283] 어디고 v6.4와 같게: 안내 화살표·거리 크게, 🏠 집·🏢 사무실 버튼 */
+.tn-navbar .nv-main { gap: 12px; }
+.tn-navbar .nv-turn { flex: none; width: 76px; height: 76px; line-height: 76px; font-size: 54px; font-weight: 900; color: #fff; background: #1c7ed6; border-radius: 16px; text-align: center; }
+.tn-navbar .nv-dist { display: block; font-size: 36px; font-weight: 900; line-height: 1.05; color: #1864ab; letter-spacing: -.5px; }
+.tn-navbar .nv-txt b { font-size: 16.5px; line-height: 1.3; }
+.nv-fav { display: flex; gap: 6px; margin: 0 0 8px; }
+.nv-favb { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 10px; border: 1.5px solid #1c7ed6; border-radius: 12px; background: #f1f8ff; font: inherit; font-size: 15px; cursor: pointer; text-align: left; min-width: 0; }
+.nv-favb b { font-size: 15px; }
+.nv-favb small { font-size: 11.5px; color: #868e96; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nv-favset { flex: none; width: 40px; border: 1.5px solid #ced4da; border-radius: 12px; background: #fff; font-size: 17px; cursor: pointer; }
 .tn-navbar .nv-txt { flex: 1; min-width: 0; } .tn-navbar .nv-txt b { display: block; font-size: 15px; }
 .tn-navbar .nv-sum { color: #868e96; font-size: 12.5px; }
 .tn-navbar .row { display: flex; gap: 6px; margin: 6px 0 0; } .tn-navbar .btn { padding: 6px 10px; font-size: 13px; }
@@ -6938,7 +6949,7 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
     }, 1400);
   }
   /* ===================================================================
-     [v276] 텐아르 지도 안 길찾기 — 어디고 길찾기(js/nav.js)를 옮겨 씀
+     [v369] 텐아르 지도 안 길찾기 — 어디고 길찾기(js/nav.js)를 옮겨 씀
      · 경로: 카카오모빌리티 자동차 길찾기(중계 서버 KAKAO_RELAY, 하루 9,500건까지) → 실패·한도 초과면 Valhalla → OSRM
      · 경로 4가지, 검색어로 출발·도착, 음성 안내, 자동차·3D·지나온 길 지우기·벗어나면 다시 탐색, 아래쪽 남은 시간·거리·도착 예정, 단속카메라(공공데이터 파일)
      · 도착하면 조사표 열기 / 포구도구 시작 버튼 (저장 핀일 때)
@@ -7027,26 +7038,28 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
         function () { res(null); }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
     });
   }
+  /* v6.4 which = 'start'·'end' 또는 고른 지점을 받는 함수(집·사무실 저장). 함수면 label에 이름 */
+  function lbl(which) { return typeof which === 'function' ? which.label : which === 'start' ? '출발' : '도착'; }
+  function setPt(which, p) { if (typeof which === 'function') which(p); else { st[which] = p; st.alt = {}; open(); } }
   function pickOnMap(which) {
     var map = A().map;
-    A().toast((which === 'start' ? '출발' : '도착') + ' 위치를 지도에서 누르세요');
+    A().toast(lbl(which) + ' 위치를 지도에서 누르세요');
     closeSheet();
     map.once('click', function (e) {
       var p = { name: '지도에서 고른 위치', lat: +e.lngLat.lat.toFixed(6), lng: +e.lngLat.lng.toFixed(6) };
-      st[which] = p; open();
-      A().reverseGeocode(p.lat, p.lng).then(function (a) { if (a && st[which] === p) { p.name = a; open(); } });
+      Promise.race([A().reverseGeocode(p.lat, p.lng), new Promise(function (r) { setTimeout(r, 3000); })]).then(function (a) { if (a) p.name = a; }, function () {}).then(function () { setPt(which, p); });
     });
   }
   function pickSite(which) {
     var list = A().data.sites().filter(function (s) { return isFinite(s.lat); });
-    var body = A().openSheet((which === 'start' ? '출발' : '도착') + ' · 내 핀에서 고르기',
+    var body = A().openSheet(lbl(which) + ' · 내 핀에서 고르기',
       '<input class="inp" id="nvQ" placeholder="이름·주소·작물 검색">' + '<div id="nvList"></div>');
     function draw() {
       var q = body.querySelector('#nvQ').value.trim().toLowerCase();
       var hit = list.filter(function (s) { return !q || (A().dispName(s) + ' ' + (s.addr || '') + ' ' + (s.josaguNo || '')).toLowerCase().indexOf(q) >= 0; }).slice(0, 60);
       body.querySelector('#nvList').innerHTML = hit.map(function (s) { return '<button type="button" class="sr-item" data-id="' + s.id + '"><b>' + esc(A().dispName(s)) + '</b><span>' + esc(s.addr || '') + '</span></button>'; }).join('') || '<p class="muted">없습니다.</p>';
       body.querySelectorAll('[data-id]').forEach(function (b) {
-        b.addEventListener('click', function () { var s = list.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]; st[which] = { name: A().dispName(s), lat: s.lat, lng: s.lng }; open(); });
+        b.addEventListener('click', function () { var s = list.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]; setPt(which, { name: A().dispName(s), lat: s.lat, lng: s.lng }); });
       });
     }
     body.querySelector('#nvQ').addEventListener('input', draw); draw();
@@ -7054,7 +7067,7 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
 
   /* v4.5 검색어로 고르기 (장소·주소·내 조사구) */
   function pickSearch(which, q0) {
-    var body = A().openSheet((which === 'start' ? '출발' : '도착') + ' · 검색해서 고르기',
+    var body = A().openSheet(lbl(which) + ' · 검색해서 고르기',
       '<form id="nvSF" class="row" style="flex-wrap:nowrap"><input class="inp" id="nvSQ" placeholder="장소·주소 (예: 성주군청, 경산리 100)" enterkeyhint="search" style="flex:1"><button class="btn primary" type="submit">검색</button></form><div id="nvSList"></div>');
     var inp = body.querySelector('#nvSQ'), out = body.querySelector('#nvSList');
     function go(q) {
@@ -7065,12 +7078,47 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
         if (!list.length) { out.innerHTML = '<p class="muted">「' + esc(q) + '」 검색 결과가 없습니다.</p>'; return; }
         out.innerHTML = list.slice(0, 20).map(function (r, i) { return '<button type="button" class="sr-item" data-i="' + i + '"><b>' + (r.kind ? '<small class="muted">' + esc(r.kind) + '</small> ' : '') + esc(r.name) + '</b><span>' + esc(r.addr || '') + '</span></button>'; }).join('');
         out.querySelectorAll('[data-i]').forEach(function (b) {
-          b.addEventListener('click', function () { var r = list[+b.getAttribute('data-i')]; st[which] = { name: r.name, lat: +r.lat, lng: +r.lng }; st.alt = {}; open({ noAuto: false }); });
+          b.addEventListener('click', function () { var r = list[+b.getAttribute('data-i')]; setPt(which, { name: r.name, lat: +r.lat, lng: +r.lng }); });
         });
       }, function () { out.innerHTML = '<p class="muted">검색하지 못했습니다 (인터넷 확인).</p>'; });
     }
     body.querySelector('#nvSF').addEventListener('submit', function (e) { e.preventDefault(); inp.blur(); go(inp.value); });
     if (q0) { inp.value = q0; go(q0); } else setTimeout(function () { try { inp.focus(); } catch (e) {} }, 200);
+  }
+
+  /* ───── v6.4 🏠 집 · 🏢 사무실 (이 기기에만 저장) ───── */
+  var FAV = { home: { key: 'tenar_navHome', ico: '🏠', ko: '집' }, work: { key: 'tenar_navWork', ico: '🏢', ko: '사무실' } };
+  function favGet(k) { try { var v = JSON.parse(lsGet(FAV[k].key, 'null')); return v && isFinite(v.lat) && isFinite(v.lng) ? v : null; } catch (e) { return null; } }
+  function favSet(k, p) { if (p) lsSet(FAV[k].key, JSON.stringify({ name: p.name, lat: +(+p.lat).toFixed(6), lng: +(+p.lng).toFixed(6) })); else try { localStorage.removeItem(FAV[k].key); } catch (e) {} }
+  /* 누르면: 출발 = 지금 현재 위치, 도착 = 집·사무실 → 바로 경로 계산 */
+  function goFav(k) {
+    var f = favGet(k); if (!f) { favSetup(k); return; }
+    st.end = { name: FAV[k].ico + ' ' + FAV[k].ko + (f.name ? ' · ' + f.name : ''), lat: f.lat, lng: f.lng }; st.alt = {};
+    A().toast('현재 위치를 확인하는 중…');
+    myPos().then(function (p) {
+      if (!p) { A().toast('현재 위치를 확인하지 못했습니다 (위치 권한 확인)'); open({ noAuto: true }); return; }
+      st.start = p; open({ noAuto: true }); go();
+    });
+  }
+  function favSetup(k) {
+    var F = FAV[k], cur = favGet(k);
+    var body = A().openSheet(F.ico + ' ' + F.ko + ' 주소 저장',
+      '<p>' + (cur ? '지금 저장된 ' + F.ko + ': <b>' + esc(cur.name || '') + '</b>' : '아직 ' + F.ko + ' 주소가 없습니다.') + '</p>' +
+      '<p class="muted">저장해 두면 길찾기 창의 「' + F.ico + ' ' + F.ko + '」을 한 번 눌러 현재 위치에서 바로 경로를 봅니다. 이 기기에만 저장됩니다.</p>' +
+      '<div class="row"><button class="btn" data-fs="cur">◎ 현재 위치로</button><button class="btn" data-fs="site">내 조사구에서</button><button class="btn" data-fs="map">지도에서</button><button class="btn" data-fs="search">🔍 검색</button></div>' +
+      (cur ? '<div class="row"><button class="btn danger" data-fs="del">' + F.ko + ' 주소 지우기</button></div>' : '') +
+      '<div class="row"><button class="btn" data-fs="back">← 길찾기 창</button></div>');
+    function save(p) { favSet(k, p); A().toast(F.ico + ' ' + F.ko + ' 주소를 저장했습니다'); open({ noAuto: true }); }
+    save.label = F.ico + ' ' + F.ko;
+    body.querySelectorAll('[data-fs]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = b.getAttribute('data-fs');
+        if (m === 'map') pickOnMap(save); else if (m === 'site') pickSite(save); else if (m === 'search') pickSearch(save, '');
+        else if (m === 'del') { favSet(k, null); A().toast(F.ko + ' 주소를 지웠습니다'); open({ noAuto: true }); }
+        else if (m === 'back') open({ noAuto: true });
+        else { A().toast('현재 위치를 확인하는 중…'); myPos().then(function (p) { if (!p) { A().toast('현재 위치를 확인하지 못했습니다 (위치 권한 확인)'); return; } A().reverseGeocode(p.lat, p.lng).then(function (a) { save({ name: a || '현재 위치', lat: p.lat, lng: p.lng }); }, function () { save({ name: '현재 위치', lat: p.lat, lng: p.lng }); }); }); }
+      });
+    });
   }
 
   /* ───── 길찾기 창 ───── */
@@ -7079,10 +7127,14 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
     if (o.searchQ) { pickSearch('end', o.searchQ); if (!st.start) myPos().then(function (p) { if (p && !st.start) st.start = p; }); return; }
     if (o.end && o.end !== st.end) { st.end = o.end; st.alt = {}; }
     if (o.start) st.start = o.start;
-    var html = '<div class="nv-pick"><b>🟢 출발</b><div class="val">' + ptHtml(st.start) + '</div><span></span></div>' +
-      '<div class="row" style="margin-top:0"><button class="btn sm" data-p="start:cur">◎ 현재 위치</button><button class="btn sm" data-p="start:search">🔍 검색</button><button class="btn sm" data-p="start:map">지도에서</button><button class="btn sm" data-p="start:site">내 핀</button></div>' +
+    var hf = favGet('home'), wf = favGet('work');
+    var html = '<div class="nv-fav"><button type="button" class="nv-favb" data-fav="home">🏠 <b>집</b><small>' + (hf ? esc(hf.name || '') : '눌러서 저장') + '</small></button>' +
+      '<button type="button" class="nv-favb" data-fav="work">🏢 <b>사무실</b><small>' + (wf ? esc(wf.name || '') : '눌러서 저장') + '</small></button>' +
+      '<button type="button" class="nv-favset" data-favset title="집·사무실 주소 바꾸기">✎</button></div>' +
+      '<div class="nv-pick"><b>🟢 출발</b><div class="val">' + ptHtml(st.start) + '</div><span></span></div>' +
+      '<div class="row" style="margin-top:0"><button class="btn sm" data-p="start:cur">◎ 현재 위치</button><button class="btn sm" data-p="start:site">내 핀</button><button class="btn sm" data-p="start:map">지도에서</button><button class="btn sm" data-p="start:search">🔍 검색</button></div>' +
       '<div class="nv-pick"><b>🔴 도착</b><div class="val">' + ptHtml(st.end) + '</div><button class="btn sm" id="nvSwap" title="출발·도착 바꾸기">⇅</button></div>' +
-      '<div class="row" style="margin-top:0"><button class="btn sm" data-p="end:search">🔍 검색</button><button class="btn sm" data-p="end:site">내 핀</button><button class="btn sm" data-p="end:map">지도에서</button><button class="btn sm" data-p="end:cur">◎ 현재 위치</button></div>' +
+      '<div class="row" style="margin-top:0"><button class="btn sm" data-p="end:site">내 핀</button><button class="btn sm" data-p="end:map">지도에서</button><button class="btn sm" data-p="end:search">🔍 검색</button></div>' +
       '<label class="fld">경로 고르기</label><div class="nv-modes">' + MODES.map(function (m) {
         var a = st.alt[m.id];
         return '<button type="button" class="nv-mode' + (st.mode === m.id ? ' on' : '') + '" data-mode="' + m.id + '"><b>' + m.name + '</b>' + (m.sub ? '<i>' + m.sub + '</i>' : '') + '<small>' + (a ? fmtD(a.distance) + ' · ' + fmtT(a.duration) : (st.start && st.end ? '…' : '')) + '</small></button>';
@@ -7101,6 +7153,11 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
         else { A().toast('현재 위치를 확인하는 중…'); myPos().then(function (p) { if (!p) { A().toast('현재 위치를 확인하지 못했습니다 (위치 권한 확인)'); return; } st[which] = p; open(); }); }
       });
     });
+    body.querySelectorAll('[data-fav]').forEach(function (b) { b.addEventListener('click', function () { goFav(b.getAttribute('data-fav')); }); });
+    body.querySelector('[data-favset]').addEventListener('click', function () {
+      var bd = A().openSheet('✎ 집·사무실 주소', '<div class="row"><button class="btn" style="flex:1" data-k="home">🏠 집 주소 저장·바꾸기</button><button class="btn" style="flex:1" data-k="work">🏢 사무실 주소 저장·바꾸기</button></div><div class="row"><button class="btn" data-k="back">← 길찾기 창</button></div>');
+      bd.querySelectorAll('[data-k]').forEach(function (x) { x.addEventListener('click', function () { var k = x.getAttribute('data-k'); if (k === 'back') open({ noAuto: true }); else favSetup(k); }); });
+    });
     body.querySelectorAll('[data-mode]').forEach(function (b) {
       b.addEventListener('click', function () {
         st.mode = b.getAttribute('data-mode'); lsSet('tenar_navMode', st.mode);
@@ -7114,23 +7171,24 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
     bindSummary(body);
     if (!st.start && !o.noAuto) myPos().then(function (p) { if (p && !st.start) { st.start = p; open({ noAuto: true }); } });
   }
-  /* 고른 경로 먼저 계산 → 나머지 경로도 차례로 계산해 거리·시간 비교 표시 */
+  /* 고른 경로 먼저 계산 → 나머지 경로도 차례로 계산해 거리·시간 비교 표시
+     v6.4 카카오 경로여도 나머지 3가지를 바로 계산(사용자 요청: 4가지 거리·시간 한 번에) → 한 번 보기에 카카오 4건 · 하루 9,500건 한도 */
   function go() {
     var a = st.start, b = st.end, me = st.mode;
     route(a, b, me).then(function (r) {
       if (!r) return;
       st.alt[me] = r; useRoute(r); fitRoute(); open();
       /* 카카오 경로면 다른 경로는 미리 계산하지 않음(무료 한도 아끼기) — 버튼을 누를 때 계산 */
-      var rest = r.src === 'kakao' ? [] : MODES.filter(function (m) { return m.id !== me && !st.alt[m.id]; }), k = 0;
+      var rest = MODES.filter(function (m) { return m.id !== me && !st.alt[m.id]; }), k = 0, useK = r.src === 'kakao';
       (function next() {
         if (k >= rest.length || st.start !== a || st.end !== b) return;
         var m = rest[k++];
         setTimeout(function () {
-          route(a, b, m.id, true, true).then(function (r2) {
+          route(a, b, m.id, true, !useK).then(function (r2) {
             if (r2 && st.start === a && st.end === b) { st.alt[m.id] = r2; var bt = document.querySelector('.nv-mode[data-mode="' + m.id + '"] small'); if (bt) bt.textContent = fmtD(r2.distance) + ' · ' + fmtT(r2.duration); }
             next();
           });
-        }, 700);
+        }, useK ? 250 : 700);
       })();
     });
   }
@@ -7275,7 +7333,7 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
   function carMarker(la, lo) {
     if (!st.car) {
       var el = document.createElement('div'); el.className = 'nv-car';
-      el.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="18" fill="rgba(28,126,214,.18)"/><path d="M20 5 L31 33 L20 27 L9 33 Z" fill="#1c7ed6" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+      el.innerHTML = '<svg viewBox="0 0 48 48" width="48" height="48"><circle cx="24" cy="24" r="21" fill="#e03131" stroke="#fff" stroke-width="3.5"/><path d="M24 10 L33 34 L24 29 L15 34 Z" fill="#fff" stroke-linejoin="round"/></svg>';   /* v5.9 빨간 원 안에 흰 화살표 */
       st.car = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map', anchor: 'center' }).setLngLat([lo, la]).addTo(A().map);
     }
     st.car.setLngLat([lo, la]); st.car.setRotation(st.carH);
@@ -7311,8 +7369,8 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
     if (map.getSource('nv-route')) map.getSource('nv-route').setData(data);
     else {
       map.addSource('nv-route', { type: 'geojson', data: data });
-      map.addLayer({ id: 'nv-route-case', type: 'line', source: 'nv-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 8, 16, 19] } });   /* [v280] 어디고 odigo v5.9와 동일하게 더 굵게 */
-      map.addLayer({ id: 'nv-route', type: 'line', source: 'nv-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1c7ed6', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 5, 16, 13] } });   /* [v280] 어디고와 동일 굵기 */
+      map.addLayer({ id: 'nv-route-case', type: 'line', source: 'nv-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#fff', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 8, 16, 19]   /* v5.9 더 굵게 */ } });
+      map.addLayer({ id: 'nv-route', type: 'line', source: 'nv-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#1c7ed6', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 5, 16, 13] } });
       /* v4.3 경로 위 진행 방향 화살표 (중간중간) */
       if (!map.hasImage('nv-arrow')) map.addImage('nv-arrow', arrowImg(), { pixelRatio: 2 });
       map.addLayer({ id: 'nv-arrows', type: 'symbol', source: 'nv-route', layout: { 'symbol-placement': 'line', 'symbol-spacing': ['interpolate', ['linear'], ['zoom'], 10, 70, 16, 120], 'icon-image': 'nv-arrow', 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, .6, 16, 1], 'icon-rotation-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
@@ -7420,7 +7478,7 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
     if (cur) { var segL = Math.max(1, st.cum[s ? s.si : st.cum.length - 1] - st.cum[cur.si]); rtime += (cur.time || 0) * Math.min(1, dNext / segL); }
     if (!rtime && st.route.distance) rtime = st.route.duration * remain / st.route.distance;
     bottom(arrived ? null : { d: remain, t: rtime });
-    el.innerHTML = '<div class="nv-main"><span class="nv-turn">' + t[1] + '</span><span class="nv-txt"><b>' + (arrived ? '' : fmtD(dNext) + ' 앞 ') + esc(t[0]) + '</b>' +
+    el.innerHTML = '<div class="nv-main"><span class="nv-turn">' + t[1] + '</span><span class="nv-txt">' + (arrived ? '' : '<span class="nv-dist">' + fmtD(dNext) + '</span>') + '<b>' + esc(t[0]) + '</b>' +
       '<span class="nv-sum">' + esc(st.end.name) + (st.hzNext ? ' <span class="nv-hz">' + st.hzNext + '</span>' : '') + '</span></span>' +
       '<button class="nv-voice" id="nbVoice" title="음성 안내 켜기·끄기">' + (st.voice ? '🔊' : '🔇') + '</button></div>' +
       (arrived && st.end.acts ? '<div class="row">' + st.end.acts.map(function (a, i) { return '<button class="btn primary" data-arr="' + i + '">' + esc(a.label) + '</button>'; }).join('') + '</div>' : '') +
@@ -7481,11 +7539,13 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
     if (!st.hzOn) return;
     st.hz.forEach(function (h) {
       var el = document.createElement('div'); el.className = 'nv-hzm ' + h.k;
-      el.innerHTML = h.k === 'cam' ? '📷' + (h.lim ? '<b>' + h.lim + '</b>' : '') : '⚠︎';
-      el.title = h.k === 'cam' ? '단속카메라' + (h.lim ? ' ' + h.lim + 'km/h' : '') : '과속방지턱';
+      el.innerHTML = h.k === 'cam' ? (h.t === 'l' ? '🚦' : '📷') + (h.lim ? '<b>' + h.lim + '</b>' : '') : '⚠︎';
+      el.title = h.k === 'cam' ? camName(h) + (h.lim ? ' ' + h.lim + 'km/h' : '') : '과속방지턱';
       st.hzMk.push(new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat([h.lng, h.lat]).addTo(A().map));
     });
   }
+  /* v6.4 단속 구분 (data/cameras 의 4번째 값): s 과속 · sl 신호·과속 · l 신호 */
+  function camName(h) { return h.t === 'l' ? '신호 단속 카메라' : h.t === 'sl' ? '신호·과속 단속 카메라' : '과속 단속 카메라'; }
   function hzCheck(la, lo, spd) {
     st.hzNext = '';
     if (!st.hzOn || !st.hz.length) return;
@@ -7493,8 +7553,8 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
       var h = st.hz[j]; if (h.i < st.ci - 1) continue;
       var d = Math.max(0, st.cum[Math.min(h.i + 1, st.cum.length - 1)] - st.pg), lim = h.k === 'cam' ? (spd > 22 ? 600 : 300) : 100;
       if (d > 1500) break;
-      if (h.k === 'cam' && d < 1000 && !st.hzNext) st.hzNext = '📷 ' + fmtD(d) + (h.lim ? ' · ' + h.lim + 'km' : '');
-      if (d <= lim && !h.said) { h.said = 1; say(h.k === 'cam' ? sayDist(d) + ' 앞, 과속 단속 카메라' + (h.lim ? ', 제한 속도 ' + h.lim + '킬로미터' : '') + ' 입니다' : '과속방지턱이 있습니다'); }
+      if (h.k === 'cam' && d < 1000 && !st.hzNext) st.hzNext = (h.t === 'l' ? '🚦 ' : '📷 ') + fmtD(d) + (h.lim ? ' · ' + h.lim + 'km' : '');
+      if (d <= lim && !h.said) { h.said = 1; say(h.k === 'cam' ? sayDist(d) + ' 앞, ' + camName(h) + (h.lim ? ', 제한 속도 ' + h.lim + '킬로미터' : '') + ' 입니다' : '과속방지턱이 있습니다'); }
     }
   }
 
@@ -7515,7 +7575,14 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
   }
   hookMap();
 
-  window.TenarNav = { open: open };
+  /* v6.5 안내 중인 경로의 범위 {w,s,e,n} (안내 중이 아니면 null) */
+  function routeBox() {
+    if (!st.guiding || !st.route) return null;
+    var b = { w: 180, s: 90, e: -180, n: -90 };
+    st.route.coords.forEach(function (c) { b.w = Math.min(b.w, c[0]); b.e = Math.max(b.e, c[0]); b.s = Math.min(b.s, c[1]); b.n = Math.max(b.n, c[1]); });
+    return b;
+  }
+  window.TenarNav = { open: open, routeBox: routeBox };
 })();
 
   /* [v196] 길찾기 「내 핀에서 고르기」 목록 = 저장 핀(생산량) + 조사구(작물재배·가축·축비 …) */
