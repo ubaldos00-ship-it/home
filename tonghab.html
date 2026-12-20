@@ -1,3 +1,4 @@
+<!-- tonghab.html (v190) · 저장: 2026-12-21 01:15 KST · [v190·요청] 실측 10a당 수량(KOSIS 비교자료) 소수 3자리 → 이전처럼 소수 첫째자리에서 사사오입(정수). AWS Lambda 라이브 값이 소수로 들어와 「지역별 5년 10a당 생산량」표·「지역별 비교」막대가 오른쪽으로 넘치던 것을, 수집 시점(loadLiveT·loadLiveNb 도·시군)에서 Math.round로 정수화. 전년·평년·이력·막대 모두 정수. 참고자료 표시용만 정수화, 사용자 10a 계산 산식은 무변경. -->
 <!-- tonghab.html (v189) · 저장: 2026-12-20 KST · [v189·요청] JSON 내보내기(암호화) 때 암호 두 번 입력 확인 — 규칙 통과 후 「🔐 암호 확인」 재입력, 다르면 처음부터 다시. 오타 백업 방지. 가져오기 1회 유지. 암호 미저장·암호화방식 무변경. -->
 <!-- tonghab.html (v188) · 저장: 2026-12-20 00:32 KST · [v188·요청·보안] 기기 자동암호화 열쇠를 localStorage 평문 Base64에서 IndexedDB(__tenar_keyvault) 비추출 CryptoKey 금고로 전환. getDeviceKey만 교체(기존 열쇠값 그대로 import). 저장+자가검증 통과 시에만 localStorage 평문 삭제. 실패 시 기존 방식 유지(손실 0). 계산·저장/불러오기·공유JSON 무변경. -->
 <!-- tonghab.html (v187) · 저장: 2026-12-18 17:51 KST · [v187·요청] KOSIS 비교자료를 내장(수동 업로드)에서 AWS Lambda 실시간으로 전환(작물×시도 10a당 생산량) — ①작물·품종 선택 시 Lambda(/api/kosis/regions)에서 그 작물의 시도별 값을 당겨와 PROD_HISTORY·PROD_STATS(prev=전년·mean5=평년)를 덮어씀. 실패·미매핑은 내장 폴백. ②연도 창 매년 전진: 올해 Y면 전년=Y-1·평년=(Y-5)~(Y-1) 평균. 2026→2021~2025, 2027→2022~2026. startYear=Y-5·endYear=Y-1 조회(현재연도 미공표 회피). ③지역별 상세표 연도 헤더를 PROD_YEARS(라이브=j.years, 폴백=2021~2025)로 동적화. ④Lambda 시도 full명→영문 지역키(_FULL2ENG) 변환. ⑤국가데이터 비교 제목 옆 출처 배지(🟢 실시간/🟡 내장). 매핑(STATS_LIVE_MAP, 내장 전년값과 대조검증): 봄감자=일반봄감자·고랭지=고랭지감자·가을배추=노지가을배추·노지봄배추·시설봄배추=시설배추·가을무=노지가을무·노지봄무·시설봄무=시설무·총각무=가을총각무 등. ⑥논벼 시군별 비교(nbCompare)도 라이브 전환 — 처음 비교 시 Lambda에서 ricePaddy 시도(level 기본)+시군(level=sigungu) 2회 당겨 NB_PROVINCE_HIST(도)·NB_SIGUN_DATA(시군)의 hist·prev·mean5를 덮어씀. 시군은 이름 정확일치만 교체(고성군 중복·대구시 등은 내장 유지), 연도창 NB_YEARS 동적, 실패 시 내장 폴백, 출처 배지 표시. ※ 계산 산식·저장/불러오기 무변경. 라이브 폰 확인 필요. 아래는 v186 — [v186·요청] 실측조사표도 필지주소(#address) 입력 시 지역 자동 선택 — 청취(_ccAutoRegionFromAddr)와 동일하게 _prodSidoFromAddr로 시도 추출→prodSelectRegion(영문키). 지역 미선택일 때만 자동(수동선택 안 덮음). 계산 무변경. -->
@@ -7120,7 +7121,8 @@ function loadLiveT(statsKey, done){
       var hist={}, prev={}, mean5={};
       Object.keys(j.regions).forEach(function(fn){
         var eng=_FULL2ENG[fn]; if(!eng) return;
-        var arr=j.regions[fn]||[];
+        /* [v190] KOSIS 라이브 10a당 값이 소수 3자리로 들어와 지역별 표·비교막대가 오른쪽으로 넘침 → 내장자료처럼 정수로 반올림(소수 첫째자리에서 사사오입). 참고자료 표시용만 정수화, 사용자 계산 산식은 무변경. */
+        var arr=(j.regions[fn]||[]).map(function(x){return (x==null||isNaN(x))?x:Math.round(x);});
         hist[eng]=ys.map(function(y,i){ return {y:y, v:(arr[i]==null?0:arr[i])}; });
         prev[eng]=_gLastT(arr); mean5[eng]=_gAvgT(arr);
       });
@@ -8568,7 +8570,7 @@ function loadLiveNb(done){
       ys=js.years.map(String);
       Object.keys(js.regions).forEach(function(fn){
         var sh=_NBFULL2SHORT[fn]; if(!sh) return;
-        var arr=js.regions[fn]||[];
+        var arr=(js.regions[fn]||[]).map(function(x){return (x==null||isNaN(x))?x:Math.round(x);});   /* [v190] 라이브 소수 3자리 → 정수 반올림(표 넘침 방지, 참고자료 표시용) */
         var hist=ys.map(function(y,i){ return {y:y, v:(arr[i]==null?null:arr[i])}; });
         if(NB_PROVINCE_HIST[sh]){ NB_PROVINCE_HIST[sh].hist=hist; NB_PROVINCE_HIST[sh].mean5=_gAvgT(arr); }
         /* 도-단위(시도) 비교 항목도 갱신 — NB_SIGUN_DATA에 시도명 항목이 있으면(isProvince) */
@@ -8580,7 +8582,7 @@ function loadLiveNb(done){
       ys=jg.years.map(String);
       Object.keys(jg.regions).forEach(function(nm){
         if(!NB_SIGUN_DATA[nm]) return;   /* 이름 정확일치만 덮음(고성군 중복·대구시 등은 내장 유지) */
-        var arr=jg.regions[nm]||[];
+        var arr=(jg.regions[nm]||[]).map(function(x){return (x==null||isNaN(x))?x:Math.round(x);});   /* [v190] 라이브 소수 3자리 → 정수 반올림(표 넘침 방지, 참고자료 표시용) */
         NB_SIGUN_DATA[nm].hist=ys.map(function(y,i){ return {y:y, v:(arr[i]==null?null:arr[i])}; });
         NB_SIGUN_DATA[nm].prev=_gLastT(arr);
         NB_SIGUN_DATA[nm].mean5=_gAvgT(arr);
