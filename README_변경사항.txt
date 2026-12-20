@@ -46,3 +46,19 @@ getDeviceKey 함수 1곳만 교체. 암복호 호출부·공유 JSON(PBKDF2)·�
   · 비추출 CryptoKey structuredClone(=IndexedDB 저장) 생존, type='secret'.
   · 자가검증 왕복 통과.
 - 폰 실기기 동작(마이그레이션·삭제·폴백)은 미검증 → 배포 후 폰 확인 필요.
+
+----------------------------------------
+[추가] index.html v125 → v126 · 카톡/링크 공유 미리보기(OG) 정리
+- 제목·og:title·twitter:title에서 "v1.8" 버전 제거 → 「농작물생산조사 현장지원 · 텐아르」.
+- 전용 미리보기 이미지 og_preview.png(1200x630) 신설: QR + 제목 + 전체 주소를 흰 배경에 배치.
+  · QR 내용 = https://ubaldos00-ship-it.github.io/home/
+  · 카톡에서 QR 안 잘리고 전부 보이게 표준 비율(1200x630)로 제작.
+- 메타 추가: og:image, og:image:width/height, og:image:alt, twitter:image.
+  twitter:card summary → summary_large_image.
+- og:url = https://ubaldos00-ship-it.github.io/home/ (유지, 정상 확인).
+- 본문·기능·다른 메타 무변경.
+- 업로드 시 og_preview.png 를 index.html 과 같은 폴더(/home/)에 함께 올려야 함.
+- 카톡은 OG를 캐시함. 옛 미리보기가 남으면:
+  · ?v=366 덕분에 보통 재스크랩됨.
+  · 안 바뀌면 카카오 디버거에서 강제 초기화: https://developers.kakao.com/tool/clear/og
+    (주소 https://ubaldos00-ship-it.github.io/home/ 입력 후 초기화)
