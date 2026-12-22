@@ -1,4 +1,4 @@
-<!-- map_v284.html (v284 · TENAR V1.8) · 저장: 2026-12-23 07:36 KST · [v284·요청] ①조사구목록(농비 등) 항목 재탭 시 핀 정보 팝업 — 목록 항목 1탭=지도만 이동(목록 유지·항목 선택표시), 이미 선택된 항목을 다시 탭하면 그 핀 정보 팝업(areaOpenPlotSheet)을 연다. 팝업 닫기(뒤로가기)는 _areaCloseReturn=openAreaSheet로 다시 조사구목록을 연다. 변경=목록 leaf 클릭 핸들러 1곳(_areaSelectedId 비교 분기). ②지도 상단 🎁 답례품 버튼에 'beta' 뱃지(.sb-beta, 오른쪽 위 모서리). ※ 계산·전송·저장 로직 무변경. -->
+<!-- map_v284.html (v284 · TENAR V1.8) · 저장: 2026-12-23 07:36 KST · [v284·요청] ①조사구목록(농비 등) 항목 재탭 시 핀 정보 팝업 — 목록 항목 1탭=지도만 이동(목록 유지·항목 선택표시), 이미 선택된 항목을 다시 탭하면 그 핀 정보 팝업(areaOpenPlotSheet)을 연다. 팝업 닫기(뒤로가기)는 _areaCloseReturn=openAreaSheet로 다시 조사구목록을 연다. 변경=목록 leaf 클릭 핸들러 1곳(_areaSelectedId 비교 분기). ②지도 상단 🎁 답례품 버튼에 'beta' 뱃지(.sb-beta, 오른쪽 위 모서리). ③길찾기 검색 버그 수정 — 어디고 이식 때 tnNavSearch 정의가 빠져 호출 시 ReferenceError가 나서 집·사무실·출발·도착의 🔍 검색이 모두 안 되던 것을, 카카오 키워드(장소)+주소·지번 검색을 합쳐 반환하도록 tnNavSearch 정의 추가. ④지도·검색·내 핀으로 지점을 고르면 '경로 보기' 버튼 없이 바로 경로를 계산해 요약(▶ 안내 시작)이 나오게(setPt에서 출발·도착이 모두 정해지면 자동 go, 출발 없으면 현재 위치로 채움). ⑤경로 엔진은 이미 카카오맵 우선(KAKAO_RELAY)→Valhalla→OSRM 폴백이라 안내도 카카오 경로를 쓴다. 하단 안내문이 'OpenStreetMap으로 계산'이라 오해되던 문구를 '카카오맵 길찾기(한도·실패 시 OSM)'로 고침. ⑥유턴 지점을 지도에도 표시 — 안내 step 아이콘이 유턴('↶')인 지점에 보라색 유턴 마커(.nv-uturn). ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요(카카오 중계·음성·마커). -->
 <!-- (이전) map_v283.html (v283 · TENAR V1.8) · 저장: 2026-12-21 KST · [v283·요청] 텐아르 지도 안 길찾기를 어디고 v6.5 길찾기와 똑같이 — 🏠 집·🏢 사무실(한 번 누르면 현재 위치에서 바로 출발, ✎로 바꾸기, 저장 키 tenar_navHome/tenar_navWork), 출발 버튼 순서 현재 위치·내 핀·지도에서·검색 / 도착 내 핀·지도에서·검색, 경로 4가지 거리·시간을 카카오로 바로 계산, 안내 화살표 76px·남은 거리 36px, 지도에서 고를 때 주소 3초까지 기다림, 단속카메라 구분(신호·과속·신호+과속, 🚦/📷, 음성에 구분 이름). ※ 조사표·측정·계산 무변경. -->
 <!-- (이전) map_v282.html (v282 · TENAR V1.8) · 저장: 2026-12-20 KST · [v282·요청] JSON 내보내기(암호화) 때 암호를 두 번 입력받아 확인 — 규칙(9자리 이상·공백없음) 통과 후 「🔐 암호 확인」 재입력, 두 입력이 다르면 처음부터 다시(틀림 안내). 오타로 복구불가 백업 생기는 것 방지. 가져오기(복호화)는 그대로 1회. 암호 미저장(세션 RAM)·암호화 방식(PBKDF2 210000+AES-GCM) 무변경. -->
 <!-- map_v281.html (v281 · TENAR V1.8) · 저장: 2026-12-20 00:32 KST · [v281·요청·보안] 기기 자동암호화 열쇠를 localStorage 평문 Base64 보관에서 IndexedDB(__tenar_keyvault) 비추출(extractable:false) CryptoKey 금고로 전환. getDeviceKey만 교체. 기존 열쇠값 그대로 import → 기존 암호화 자료 복호화 동일. 저장+자가검증(재조회+암복호 왕복) 통과 시에만 localStorage 평문 삭제. IndexedDB 미지원·사생활모드 등 실패 시 기존 localStorage 방식 유지(자료 손실 0). 암복호 호출부·공유JSON(PBKDF2) 무변경. -->
@@ -1670,6 +1670,8 @@ TenarSecureStore.init('map',
 .nv-steps { font-size: 13px; } .nv-steps div { padding: 5px 0; border-bottom: 1px solid #eef1ef; }
 .nv-flag { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4); color: #fff; font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; }
 .nv-flag.s { background: #2b8a3e; } .nv-flag.e { background: #e03131; }
+/* [v284·요청] 지도 위 유턴 표시 */
+.nv-uturn { width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.45); background: #7048e8; color: #fff; font-weight: 900; font-size: 17px; line-height: 1; display: flex; align-items: center; justify-content: center; }
 .nv-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 4px 0 2px; }
 .nv-mode { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 2px; border: 1.5px solid #ced4da; border-radius: 10px; background: #fff; font: inherit; cursor: pointer; }
 .nv-mode b { font-size: 13px; } .nv-mode i { font-style: normal; font-size: 10.5px; color: #495057; line-height: 1.1; }
@@ -6978,6 +6980,30 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
   ];
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  /* [v284·버그수정] 길찾기 검색 — 어디고 이식 때 tnNavSearch 정의가 빠져 있어 호출 시 ReferenceError가 났고,
+     그 결과 집·사무실·출발·도착의 🔍 검색이 모두 동작하지 않았다. 카카오 키워드(장소·상호)와 주소·지번 검색을
+     합쳐 pickSearch가 쓰는 [{name, addr, lat, lng, kind}] 형태로 돌려준다. */
+  function tnNavSearch(q) {
+    q = (q || '').trim();
+    if (!q) return Promise.resolve([]);
+    var pKw = (typeof requestKakaoKeyword === 'function') ? requestKakaoKeyword(q) : Promise.resolve([]);
+    var pAddr = (typeof requestKakaoGeocodeAll === 'function') ? requestKakaoGeocodeAll(q) : Promise.resolve([]);
+    return Promise.all([
+      Promise.resolve(pKw).catch(function () { return []; }),
+      Promise.resolve(pAddr).catch(function () { return []; })
+    ]).then(function (res) {
+      var out = [], seen = {};
+      function push(r, kind) {
+        if (!r || !isFinite(r.lat) || !isFinite(r.lng)) return;
+        var key = (+r.lat).toFixed(5) + ',' + (+r.lng).toFixed(5);
+        if (seen[key]) return; seen[key] = 1;
+        out.push({ name: r.title || r.parcel || r.road || q, addr: r.parcel || r.road || '', lat: +r.lat, lng: +r.lng, kind: kind });
+      }
+      (res[0] || []).forEach(function (r) { push(r, '장소'); });
+      (res[1] || []).forEach(function (r) { push(r, '주소'); });
+      return out;
+    });
+  }
   var _tnShim = null;
   function A() {
     if (_tnShim) return _tnShim;
@@ -7048,7 +7074,19 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
   }
   /* v6.4 which = 'start'·'end' 또는 고른 지점을 받는 함수(집·사무실 저장). 함수면 label에 이름 */
   function lbl(which) { return typeof which === 'function' ? which.label : which === 'start' ? '출발' : '도착'; }
-  function setPt(which, p) { if (typeof which === 'function') which(p); else { st[which] = p; st.alt = {}; open(); } }
+  function setPt(which, p) {
+    if (typeof which === 'function') { which(p); return; }
+    st[which] = p; st.alt = {};
+    /* [v284·요청] 지도·검색·내 핀으로 지점을 고르면 '경로 보기' 버튼을 누르지 않아도 바로 경로가 계산되어
+       요약(▶ 안내 시작)이 나오도록 한다. 출발이 비어 있으면 현재 위치로 채운 뒤 계산한다. */
+    if (st.start && st.end) { open(); go(); return; }
+    if (!st.start && st.end) {
+      open({ noAuto: true });
+      myPos().then(function (q) { if (q && !st.start) st.start = q; open({ noAuto: true }); if (st.start && st.end) go(); });
+      return;
+    }
+    open();
+  }
   function pickOnMap(which) {
     var map = A().map;
     A().toast(lbl(which) + ' 위치를 지도에서 누르세요');
@@ -7149,7 +7187,7 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
       }).join('') + '</div>' +
       '<div class="row"><button class="btn primary" id="nvGo" style="flex:1"' + (st.start && st.end ? '' : ' disabled') + '>🧭 경로 보기</button>' + (st.route ? '<button class="btn" id="nvClear">경로 지우기</button>' : '') + '</div>' +
       '<div id="nvOut">' + (st.route ? summaryHtml() : '') + '</div>' +
-      '<p class="muted">경로는 OpenStreetMap 도로 자료로 계산합니다(Valhalla·OSRM 공개 서버). <b>실시간 교통·단속 정보는 반영되지 않습니다</b>. 운전 중에는 카카오맵·네이버지도·T맵 안내도 함께 확인하세요.</p>';
+      '<p class="muted">경로는 <b>카카오맵 길찾기</b>로 계산합니다(실시간 교통·회전 제한 반영). 카카오 무료 한도를 다 쓰거나 연결이 안 되는 날에는 OpenStreetMap(Valhalla·OSRM 공개 서버)으로 바꿉니다. 운전 중에는 카카오맵·네이버지도·T맵 안내도 함께 확인하세요.</p>';
     var body = A().openSheet('🧭 텐아르 길찾기', html);
     body.querySelectorAll('[data-p]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -7388,6 +7426,14 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
       if (!x[2]) return;
       var el = document.createElement('div'); el.className = 'nv-flag ' + x[0]; el.textContent = x[1];
       st.markers.push(new maplibregl.Marker({ element: el }).setLngLat([x[2].lng, x[2].lat]).addTo(map));
+    });
+    /* [v284·요청] 유턴 지점은 지도에도 유턴 표시(↶). 안내 step 중 아이콘이 유턴('↶')인 지점에 마커를 찍는다.
+       (카카오 guide type 3·OSRM uturn 모두 '↶' 아이콘으로 통일되어 있음) */
+    (st.steps || []).forEach(function (sp) {
+      if (!sp || sp.icon !== '↶' || !sp.loc || !isFinite(sp.loc[0]) || !isFinite(sp.loc[1])) return;
+      var ue = document.createElement('div'); ue.className = 'nv-uturn'; ue.textContent = '↶';
+      ue.title = '유턴';
+      st.markers.push(new maplibregl.Marker({ element: ue }).setLngLat([sp.loc[0], sp.loc[1]]).addTo(map));
     });
   }
   function clearRoute() {
