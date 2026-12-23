@@ -1,4 +1,4 @@
-<!-- map_v286.html (v286 · TENAR V1.8) · 저장: 2026-12-23 08:52 KST · [v286·요청] ①네비 경유지(중간에 들르는 곳) — 출발·도착 사이에 경유지를 여러 곳(최대 5) 추가·순서 바꾸기(▲▼)·삭제(✕). 세 경로 엔진(카카오 waypoints·Valhalla locations·OSRM 다좌표) 모두 출발→경유…→도착 순으로 계산하고, 지도에 노란 번호 마커로 표시. ②길찾기 검색 확장 — 저장된 조사(생산량 핀 + 조사구)를 초성(예: ㄷㅂ)·부분이름으로 먼저 찾고(그다음 카카오 장소·주소), '저장' 태그로 구분 표시. ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요(카카오 중계·경유지·검색). 아래 v285 포함. [v285·요청] 측정도구 '지역·작물' 선택에 지목(논·밭·대지) 추가 — 농가경제·농비처럼 작물 조사 없이 면적·길이만 재는 경우를 위해, 작물 목록 아래 「지목만」 그룹(논·밭·대지)을 두어 고르면 measCrop에 그 지목이 들어간다. 그러면 측정 핀 이름·라벨·전송이 '논/밭/대지'가 된다. 작물 버튼과 같은 칸이라 하나만 선택된다(한쪽 고르면 다른 선택 해제). MEAS_LANDTYPES 상수 + openMeasSetupSheet 지목 그룹 렌더. ※ 계산·전송 경로 무변경. 아래 v284 포함. [v284·요청] ①조사구목록(농비 등) 항목 재탭 시 핀 정보 팝업 — 목록 항목 1탭=지도만 이동(목록 유지·항목 선택표시), 이미 선택된 항목을 다시 탭하면 그 핀 정보 팝업(areaOpenPlotSheet)을 연다. 팝업 닫기(뒤로가기)는 _areaCloseReturn=openAreaSheet로 다시 조사구목록을 연다. 변경=목록 leaf 클릭 핸들러 1곳(_areaSelectedId 비교 분기). ②지도 상단 🎁 답례품 버튼에 'beta' 뱃지(.sb-beta, 오른쪽 위 모서리). ③길찾기 검색 버그 수정 — 어디고 이식 때 tnNavSearch 정의가 빠져 호출 시 ReferenceError가 나서 집·사무실·출발·도착의 🔍 검색이 모두 안 되던 것을, 카카오 키워드(장소)+주소·지번 검색을 합쳐 반환하도록 tnNavSearch 정의 추가. ④지도·검색·내 핀으로 지점을 고르면 '경로 보기' 버튼 없이 바로 경로를 계산해 요약(▶ 안내 시작)이 나오게(setPt에서 출발·도착이 모두 정해지면 자동 go, 출발 없으면 현재 위치로 채움). ⑤경로 엔진은 이미 카카오맵 우선(KAKAO_RELAY)→Valhalla→OSRM 폴백이라 안내도 카카오 경로를 쓴다. 하단 안내문이 'OpenStreetMap으로 계산'이라 오해되던 문구를 '카카오맵 길찾기(한도·실패 시 OSM)'로 고침. ⑥유턴 지점을 지도에도 표시 — 안내 step 아이콘이 유턴('↶')인 지점에 보라색 유턴 마커(.nv-uturn). ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요(카카오 중계·음성·마커). -->
+<!-- map_v287.html (v287 · TENAR V1.8) · 저장: 2026-12-23 17:32 KST · [v287·요청] 길찾기 🔍검색을 실시간 입력 검색으로 — 글자를 치는 동안(디바운스 230ms) 연관 결과가 아래에 바로 뜬다. 저장된 조사(생산량 핀·조사구·작물명)는 네트워크 없이 즉시 표시(동기 매칭 tnNavLocal + 어댑터 searchLocal), 카카오 장소·주소는 받는 대로 합쳐 다시 그린다. 이전에는 검색 버튼(submit)에서만 돌아 타이핑 중 결과가 안 보이고 조사구·작물 검색이 안 되는 것처럼 보였다. ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요. 아래 v286 포함. [v286·요청] ①네비 경유지(중간에 들르는 곳) — 출발·도착 사이에 경유지를 여러 곳(최대 5) 추가·순서 바꾸기(▲▼)·삭제(✕). 세 경로 엔진(카카오 waypoints·Valhalla locations·OSRM 다좌표) 모두 출발→경유…→도착 순으로 계산하고, 지도에 노란 번호 마커로 표시. ②길찾기 검색 확장 — 저장된 조사(생산량 핀 + 조사구)를 초성(예: ㄷㅂ)·부분이름으로 먼저 찾고(그다음 카카오 장소·주소), '저장' 태그로 구분 표시. ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요(카카오 중계·경유지·검색). 아래 v285 포함. [v285·요청] 측정도구 '지역·작물' 선택에 지목(논·밭·대지) 추가 — 농가경제·농비처럼 작물 조사 없이 면적·길이만 재는 경우를 위해, 작물 목록 아래 「지목만」 그룹(논·밭·대지)을 두어 고르면 measCrop에 그 지목이 들어간다. 그러면 측정 핀 이름·라벨·전송이 '논/밭/대지'가 된다. 작물 버튼과 같은 칸이라 하나만 선택된다(한쪽 고르면 다른 선택 해제). MEAS_LANDTYPES 상수 + openMeasSetupSheet 지목 그룹 렌더. ※ 계산·전송 경로 무변경. 아래 v284 포함. [v284·요청] ①조사구목록(농비 등) 항목 재탭 시 핀 정보 팝업 — 목록 항목 1탭=지도만 이동(목록 유지·항목 선택표시), 이미 선택된 항목을 다시 탭하면 그 핀 정보 팝업(areaOpenPlotSheet)을 연다. 팝업 닫기(뒤로가기)는 _areaCloseReturn=openAreaSheet로 다시 조사구목록을 연다. 변경=목록 leaf 클릭 핸들러 1곳(_areaSelectedId 비교 분기). ②지도 상단 🎁 답례품 버튼에 'beta' 뱃지(.sb-beta, 오른쪽 위 모서리). ③길찾기 검색 버그 수정 — 어디고 이식 때 tnNavSearch 정의가 빠져 호출 시 ReferenceError가 나서 집·사무실·출발·도착의 🔍 검색이 모두 안 되던 것을, 카카오 키워드(장소)+주소·지번 검색을 합쳐 반환하도록 tnNavSearch 정의 추가. ④지도·검색·내 핀으로 지점을 고르면 '경로 보기' 버튼 없이 바로 경로를 계산해 요약(▶ 안내 시작)이 나오게(setPt에서 출발·도착이 모두 정해지면 자동 go, 출발 없으면 현재 위치로 채움). ⑤경로 엔진은 이미 카카오맵 우선(KAKAO_RELAY)→Valhalla→OSRM 폴백이라 안내도 카카오 경로를 쓴다. 하단 안내문이 'OpenStreetMap으로 계산'이라 오해되던 문구를 '카카오맵 길찾기(한도·실패 시 OSM)'로 고침. ⑥유턴 지점을 지도에도 표시 — 안내 step 아이콘이 유턴('↶')인 지점에 보라색 유턴 마커(.nv-uturn). ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요(카카오 중계·음성·마커). -->
 <!-- (이전) map_v283.html (v283 · TENAR V1.8) · 저장: 2026-12-21 KST · [v283·요청] 텐아르 지도 안 길찾기를 어디고 v6.5 길찾기와 똑같이 — 🏠 집·🏢 사무실(한 번 누르면 현재 위치에서 바로 출발, ✎로 바꾸기, 저장 키 tenar_navHome/tenar_navWork), 출발 버튼 순서 현재 위치·내 핀·지도에서·검색 / 도착 내 핀·지도에서·검색, 경로 4가지 거리·시간을 카카오로 바로 계산, 안내 화살표 76px·남은 거리 36px, 지도에서 고를 때 주소 3초까지 기다림, 단속카메라 구분(신호·과속·신호+과속, 🚦/📷, 음성에 구분 이름). ※ 조사표·측정·계산 무변경. -->
 <!-- (이전) map_v282.html (v282 · TENAR V1.8) · 저장: 2026-12-20 KST · [v282·요청] JSON 내보내기(암호화) 때 암호를 두 번 입력받아 확인 — 규칙(9자리 이상·공백없음) 통과 후 「🔐 암호 확인」 재입력, 두 입력이 다르면 처음부터 다시(틀림 안내). 오타로 복구불가 백업 생기는 것 방지. 가져오기(복호화)는 그대로 1회. 암호 미저장(세션 RAM)·암호화 방식(PBKDF2 210000+AES-GCM) 무변경. -->
 <!-- map_v281.html (v281 · TENAR V1.8) · 저장: 2026-12-20 00:32 KST · [v281·요청·보안] 기기 자동암호화 열쇠를 localStorage 평문 Base64 보관에서 IndexedDB(__tenar_keyvault) 비추출(extractable:false) CryptoKey 금고로 전환. getDeviceKey만 교체. 기존 열쇠값 그대로 import → 기존 암호화 자료 복호화 동일. 저장+자가검증(재조회+암복호 왕복) 통과 시에만 localStorage 평문 삭제. IndexedDB 미지원·사생활모드 등 실패 시 기존 localStorage 방식 유지(자료 손실 0). 암복호 호출부·공유JSON(PBKDF2) 무변경. -->
@@ -7000,17 +7000,24 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
      집·사무실·출발·도착의 🔍 검색이 모두 안 되던 것을 정의 추가로 고쳤고, v286에서 확장했다.
      ①저장된 조사(생산량 핀 + 조사구)를 초성·부분이름으로 먼저 찾고 ②카카오 키워드(장소)·주소·지번 검색을 합쳐
      pickSearch가 쓰는 [{name, addr, lat, lng, kind}] 형태로 돌려준다. */
+  /* [v287·요청] 저장 조사(생산량 핀 + 조사구) 로컬 매칭만 동기(네트워크 없이)로 돌려준다 — 실시간 입력 검색에서 바로 보여주려고 분리. */
+  function tnNavLocal(q) {
+    q = (q || '').trim();
+    if (!q) return [];
+    var out = [];
+    try {
+      (tnNavPlaces() || []).forEach(function (s) {
+        if (!isFinite(s.lat) || !isFinite(s.lng)) return;
+        if (_navMatch(q, s.name) || _navMatch(q, s.addr)) out.push({ name: s.name, addr: s.addr || '', lat: +s.lat, lng: +s.lng, kind: '저장' });
+      });
+    } catch (e) {}
+    return out;
+  }
   function tnNavSearch(q) {
     q = (q || '').trim();
     if (!q) return Promise.resolve([]);
     /* ① 저장 조사 목록(생산량 핀 + 조사구) 로컬 매칭 — 초성·부분이름 */
-    var local = [];
-    try {
-      (tnNavPlaces() || []).forEach(function (s) {
-        if (!isFinite(s.lat) || !isFinite(s.lng)) return;
-        if (_navMatch(q, s.name) || _navMatch(q, s.addr)) local.push({ name: s.name, addr: s.addr || '', lat: +s.lat, lng: +s.lng });
-      });
-    } catch (e) {}
+    var local = tnNavLocal(q);
     /* ② 카카오 장소·주소 */
     var pKw = (typeof requestKakaoKeyword === 'function') ? requestKakaoKeyword(q) : Promise.resolve([]);
     var pAddr = (typeof requestKakaoGeocodeAll === 'function') ? requestKakaoGeocodeAll(q) : Promise.resolve([]);
@@ -7041,6 +7048,7 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
       toast: function (m) { showToast(m, 2600, 'info'); },
       reverseGeocode: function (la, lo) { return reverseGeocodePreferKakao(lo, la).then(function (a) { return a && (a.jibunAddress || a.roadAddress) || ''; }); },
       search: function (q) { return tnNavSearch(q); },
+      searchLocal: function (q) { return tnNavLocal(q); },   /* [v287] 저장 조사·작물 즉시(동기) 매칭 */
       data: { sites: function () { return tnNavPlaces(); } },
       dispName: function (s) { return s.name; },
       openAppOrWeb: function (a, w) { openAppOrWeb(a, w); },
@@ -7165,25 +7173,39 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
     body.querySelector('#nvQ').addEventListener('input', draw); draw();
   }
 
-  /* v4.5 검색어로 고르기 (장소·주소·내 조사구) */
+  /* v4.5 검색어로 고르기 (장소·주소·내 조사구)
+     [v287·요청] 실시간 입력 검색 — 글자를 치는 동안(디바운스 230ms) 연관 결과가 아래에 바로 뜬다.
+     저장된 조사(생산량 핀·조사구·작물명)는 네트워크 없이 즉시 보여 주고, 카카오 장소·주소는 받는 대로 합쳐 다시 그린다. */
   function pickSearch(which, q0) {
     var body = A().openSheet(lbl(which) + ' · 검색해서 고르기',
-      '<form id="nvSF" class="row" style="flex-wrap:nowrap"><input class="inp" id="nvSQ" placeholder="장소·주소 (예: 성주군청, 경산리 100)" enterkeyhint="search" style="flex:1"><button class="btn primary" type="submit">검색</button></form><div id="nvSList"></div>');
-    var inp = body.querySelector('#nvSQ'), out = body.querySelector('#nvSList');
-    function go(q) {
-      q = (q || '').trim(); if (!q) return;
-      out.innerHTML = '<p class="muted">검색 중…</p>';
-      Promise.resolve(A().search ? A().search(q) : []).then(function (list) {
-        list = (list || []).filter(function (r) { return r && isFinite(r.lat) && isFinite(r.lng); });
-        if (!list.length) { out.innerHTML = '<p class="muted">「' + esc(q) + '」 검색 결과가 없습니다.</p>'; return; }
-        out.innerHTML = list.slice(0, 20).map(function (r, i) { return '<button type="button" class="sr-item" data-i="' + i + '"><b>' + (r.kind ? '<small class="muted">' + esc(r.kind) + '</small> ' : '') + esc(r.name) + '</b><span>' + esc(r.addr || '') + '</span></button>'; }).join('');
-        out.querySelectorAll('[data-i]').forEach(function (b) {
-          b.addEventListener('click', function () { var r = list[+b.getAttribute('data-i')]; setPt(which, { name: r.name, lat: +r.lat, lng: +r.lng }); });
-        });
-      }, function () { out.innerHTML = '<p class="muted">검색하지 못했습니다 (인터넷 확인).</p>'; });
+      '<form id="nvSF" class="row" style="flex-wrap:nowrap"><input class="inp" id="nvSQ" placeholder="장소·주소·조사구·작물 (예: 농비, 마늘, 성주군청, ㅁㄴ)" enterkeyhint="search" style="flex:1"><button class="btn primary" type="submit">검색</button></form><div id="nvSList"></div>');
+    var inp = body.querySelector('#nvSQ'), out = body.querySelector('#nvSList'), cur = [], tmr = null, seq = 0;
+    function render(list, q, loading) {
+      cur = (list || []).filter(function (r) { return r && isFinite(r.lat) && isFinite(r.lng); });
+      if (!q) { out.innerHTML = ''; return; }
+      var h = cur.slice(0, 20).map(function (r, i) { return '<button type="button" class="sr-item" data-i="' + i + '"><b>' + (r.kind ? '<small class="muted">' + esc(r.kind) + '</small> ' : '') + esc(r.name) + '</b><span>' + esc(r.addr || '') + '</span></button>'; }).join('');
+      if (loading) h += '<p class="muted">검색 중…</p>';
+      else if (!cur.length) h = '<p class="muted">「' + esc(q) + '」 검색 결과가 없습니다.</p>';
+      out.innerHTML = h;
+      out.querySelectorAll('[data-i]').forEach(function (b) {
+        b.addEventListener('click', function () { var r = cur[+b.getAttribute('data-i')]; setPt(which, { name: r.name, lat: +r.lat, lng: +r.lng }); });
+      });
     }
-    body.querySelector('#nvSF').addEventListener('submit', function (e) { e.preventDefault(); inp.blur(); go(inp.value); });
-    if (q0) { inp.value = q0; go(q0); } else setTimeout(function () { try { inp.focus(); } catch (e) {} }, 200);
+    function run(q) {
+      q = (q || '').trim();
+      if (!q) { render([], ''); return; }
+      var local = A().searchLocal ? A().searchLocal(q) : [];
+      render(local, q, true);                 /* 저장 조사·작물 즉시 표시 + '검색 중' */
+      var my = ++seq;
+      Promise.resolve(A().search ? A().search(q) : local).then(function (list) {
+        if (my !== seq) return;
+        list = (list && list.length) ? list : local;
+        render(list, q, false);
+      }, function () { if (my !== seq) return; render(local, q, false); });
+    }
+    inp.addEventListener('input', function () { clearTimeout(tmr); var q = inp.value; tmr = setTimeout(function () { run(q); }, 230); });
+    body.querySelector('#nvSF').addEventListener('submit', function (e) { e.preventDefault(); inp.blur(); clearTimeout(tmr); run(inp.value); });
+    if (q0) { inp.value = q0; run(q0); } else setTimeout(function () { try { inp.focus(); } catch (e) {} }, 200);
   }
 
   /* ───── v6.4 🏠 집 · 🏢 사무실 (이 기기에만 저장) ───── */
