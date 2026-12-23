@@ -1,4 +1,4 @@
-<!-- map_v284.html (v284 · TENAR V1.8) · 저장: 2026-12-23 07:36 KST · [v284·요청] ①조사구목록(농비 등) 항목 재탭 시 핀 정보 팝업 — 목록 항목 1탭=지도만 이동(목록 유지·항목 선택표시), 이미 선택된 항목을 다시 탭하면 그 핀 정보 팝업(areaOpenPlotSheet)을 연다. 팝업 닫기(뒤로가기)는 _areaCloseReturn=openAreaSheet로 다시 조사구목록을 연다. 변경=목록 leaf 클릭 핸들러 1곳(_areaSelectedId 비교 분기). ②지도 상단 🎁 답례품 버튼에 'beta' 뱃지(.sb-beta, 오른쪽 위 모서리). ③길찾기 검색 버그 수정 — 어디고 이식 때 tnNavSearch 정의가 빠져 호출 시 ReferenceError가 나서 집·사무실·출발·도착의 🔍 검색이 모두 안 되던 것을, 카카오 키워드(장소)+주소·지번 검색을 합쳐 반환하도록 tnNavSearch 정의 추가. ④지도·검색·내 핀으로 지점을 고르면 '경로 보기' 버튼 없이 바로 경로를 계산해 요약(▶ 안내 시작)이 나오게(setPt에서 출발·도착이 모두 정해지면 자동 go, 출발 없으면 현재 위치로 채움). ⑤경로 엔진은 이미 카카오맵 우선(KAKAO_RELAY)→Valhalla→OSRM 폴백이라 안내도 카카오 경로를 쓴다. 하단 안내문이 'OpenStreetMap으로 계산'이라 오해되던 문구를 '카카오맵 길찾기(한도·실패 시 OSM)'로 고침. ⑥유턴 지점을 지도에도 표시 — 안내 step 아이콘이 유턴('↶')인 지점에 보라색 유턴 마커(.nv-uturn). ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요(카카오 중계·음성·마커). -->
+<!-- map_v286.html (v286 · TENAR V1.8) · 저장: 2026-12-23 08:52 KST · [v286·요청] ①네비 경유지(중간에 들르는 곳) — 출발·도착 사이에 경유지를 여러 곳(최대 5) 추가·순서 바꾸기(▲▼)·삭제(✕). 세 경로 엔진(카카오 waypoints·Valhalla locations·OSRM 다좌표) 모두 출발→경유…→도착 순으로 계산하고, 지도에 노란 번호 마커로 표시. ②길찾기 검색 확장 — 저장된 조사(생산량 핀 + 조사구)를 초성(예: ㄷㅂ)·부분이름으로 먼저 찾고(그다음 카카오 장소·주소), '저장' 태그로 구분 표시. ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요(카카오 중계·경유지·검색). 아래 v285 포함. [v285·요청] 측정도구 '지역·작물' 선택에 지목(논·밭·대지) 추가 — 농가경제·농비처럼 작물 조사 없이 면적·길이만 재는 경우를 위해, 작물 목록 아래 「지목만」 그룹(논·밭·대지)을 두어 고르면 measCrop에 그 지목이 들어간다. 그러면 측정 핀 이름·라벨·전송이 '논/밭/대지'가 된다. 작물 버튼과 같은 칸이라 하나만 선택된다(한쪽 고르면 다른 선택 해제). MEAS_LANDTYPES 상수 + openMeasSetupSheet 지목 그룹 렌더. ※ 계산·전송 경로 무변경. 아래 v284 포함. [v284·요청] ①조사구목록(농비 등) 항목 재탭 시 핀 정보 팝업 — 목록 항목 1탭=지도만 이동(목록 유지·항목 선택표시), 이미 선택된 항목을 다시 탭하면 그 핀 정보 팝업(areaOpenPlotSheet)을 연다. 팝업 닫기(뒤로가기)는 _areaCloseReturn=openAreaSheet로 다시 조사구목록을 연다. 변경=목록 leaf 클릭 핸들러 1곳(_areaSelectedId 비교 분기). ②지도 상단 🎁 답례품 버튼에 'beta' 뱃지(.sb-beta, 오른쪽 위 모서리). ③길찾기 검색 버그 수정 — 어디고 이식 때 tnNavSearch 정의가 빠져 호출 시 ReferenceError가 나서 집·사무실·출발·도착의 🔍 검색이 모두 안 되던 것을, 카카오 키워드(장소)+주소·지번 검색을 합쳐 반환하도록 tnNavSearch 정의 추가. ④지도·검색·내 핀으로 지점을 고르면 '경로 보기' 버튼 없이 바로 경로를 계산해 요약(▶ 안내 시작)이 나오게(setPt에서 출발·도착이 모두 정해지면 자동 go, 출발 없으면 현재 위치로 채움). ⑤경로 엔진은 이미 카카오맵 우선(KAKAO_RELAY)→Valhalla→OSRM 폴백이라 안내도 카카오 경로를 쓴다. 하단 안내문이 'OpenStreetMap으로 계산'이라 오해되던 문구를 '카카오맵 길찾기(한도·실패 시 OSM)'로 고침. ⑥유턴 지점을 지도에도 표시 — 안내 step 아이콘이 유턴('↶')인 지점에 보라색 유턴 마커(.nv-uturn). ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요(카카오 중계·음성·마커). -->
 <!-- (이전) map_v283.html (v283 · TENAR V1.8) · 저장: 2026-12-21 KST · [v283·요청] 텐아르 지도 안 길찾기를 어디고 v6.5 길찾기와 똑같이 — 🏠 집·🏢 사무실(한 번 누르면 현재 위치에서 바로 출발, ✎로 바꾸기, 저장 키 tenar_navHome/tenar_navWork), 출발 버튼 순서 현재 위치·내 핀·지도에서·검색 / 도착 내 핀·지도에서·검색, 경로 4가지 거리·시간을 카카오로 바로 계산, 안내 화살표 76px·남은 거리 36px, 지도에서 고를 때 주소 3초까지 기다림, 단속카메라 구분(신호·과속·신호+과속, 🚦/📷, 음성에 구분 이름). ※ 조사표·측정·계산 무변경. -->
 <!-- (이전) map_v282.html (v282 · TENAR V1.8) · 저장: 2026-12-20 KST · [v282·요청] JSON 내보내기(암호화) 때 암호를 두 번 입력받아 확인 — 규칙(9자리 이상·공백없음) 통과 후 「🔐 암호 확인」 재입력, 두 입력이 다르면 처음부터 다시(틀림 안내). 오타로 복구불가 백업 생기는 것 방지. 가져오기(복호화)는 그대로 1회. 암호 미저장(세션 RAM)·암호화 방식(PBKDF2 210000+AES-GCM) 무변경. -->
 <!-- map_v281.html (v281 · TENAR V1.8) · 저장: 2026-12-20 00:32 KST · [v281·요청·보안] 기기 자동암호화 열쇠를 localStorage 평문 Base64 보관에서 IndexedDB(__tenar_keyvault) 비추출(extractable:false) CryptoKey 금고로 전환. getDeviceKey만 교체. 기존 열쇠값 그대로 import → 기존 암호화 자료 복호화 동일. 저장+자가검증(재조회+암복호 왕복) 통과 시에만 localStorage 평문 삭제. IndexedDB 미지원·사생활모드 등 실패 시 기존 localStorage 방식 유지(자료 손실 0). 암복호 호출부·공유JSON(PBKDF2) 무변경. -->
@@ -1670,6 +1670,9 @@ TenarSecureStore.init('map',
 .nv-steps { font-size: 13px; } .nv-steps div { padding: 5px 0; border-bottom: 1px solid #eef1ef; }
 .nv-flag { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.4); color: #fff; font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; }
 .nv-flag.s { background: #2b8a3e; } .nv-flag.e { background: #e03131; }
+.nv-flag.v { background: #f59f00; }   /* [v286] 경유지 노란 번호 마커 */
+.nv-via .nv-via-btns { display: flex; gap: 3px; flex: 0 0 auto; }
+.nv-via .nv-via-btns .btn.sm { padding: 2px 7px; }
 /* [v284·요청] 지도 위 유턴 표시 */
 .nv-uturn { width: 26px; height: 26px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.45); background: #7048e8; color: #fff; font-weight: 900; font-size: 17px; line-height: 1; display: flex; align-items: center; justify-content: center; }
 .nv-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin: 4px 0 2px; }
@@ -6980,12 +6983,35 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
   ];
   function lsGet(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  /* [v284·버그수정] 길찾기 검색 — 어디고 이식 때 tnNavSearch 정의가 빠져 있어 호출 시 ReferenceError가 났고,
-     그 결과 집·사무실·출발·도착의 🔍 검색이 모두 동작하지 않았다. 카카오 키워드(장소·상호)와 주소·지번 검색을
-     합쳐 pickSearch가 쓰는 [{name, addr, lat, lng, kind}] 형태로 돌려준다. */
+  /* [v286·요청] 한글 초성 뽑기 — 저장 조사 목록을 초성(예: ㄷㅂ)으로도 찾게 한다 */
+  function _navChoseong(str) {
+    var CHO = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+    var o = ''; for (var i = 0; i < str.length; i++) { var c = str.charCodeAt(i); if (c >= 0xAC00 && c <= 0xD7A3) o += CHO[Math.floor((c - 0xAC00) / 588)]; else o += str[i]; }
+    return o;
+  }
+  function _navMatch(q, text) {
+    text = String(text || ''); if (!text) return false;
+    var ql = q.toLowerCase(), tl = text.toLowerCase();
+    if (tl.indexOf(ql) >= 0) return true;                               /* 부분 이름 */
+    if (/^[ㄱ-ㅎ]+$/.test(q)) return _navChoseong(text).indexOf(q) >= 0;   /* 초성 */
+    return false;
+  }
+  /* [v284·버그수정 / v286·확장] 길찾기 검색 — 어디고 이식 때 tnNavSearch 정의가 빠져 호출 시 ReferenceError가 나서
+     집·사무실·출발·도착의 🔍 검색이 모두 안 되던 것을 정의 추가로 고쳤고, v286에서 확장했다.
+     ①저장된 조사(생산량 핀 + 조사구)를 초성·부분이름으로 먼저 찾고 ②카카오 키워드(장소)·주소·지번 검색을 합쳐
+     pickSearch가 쓰는 [{name, addr, lat, lng, kind}] 형태로 돌려준다. */
   function tnNavSearch(q) {
     q = (q || '').trim();
     if (!q) return Promise.resolve([]);
+    /* ① 저장 조사 목록(생산량 핀 + 조사구) 로컬 매칭 — 초성·부분이름 */
+    var local = [];
+    try {
+      (tnNavPlaces() || []).forEach(function (s) {
+        if (!isFinite(s.lat) || !isFinite(s.lng)) return;
+        if (_navMatch(q, s.name) || _navMatch(q, s.addr)) local.push({ name: s.name, addr: s.addr || '', lat: +s.lat, lng: +s.lng });
+      });
+    } catch (e) {}
+    /* ② 카카오 장소·주소 */
     var pKw = (typeof requestKakaoKeyword === 'function') ? requestKakaoKeyword(q) : Promise.resolve([]);
     var pAddr = (typeof requestKakaoGeocodeAll === 'function') ? requestKakaoGeocodeAll(q) : Promise.resolve([]);
     return Promise.all([
@@ -6997,8 +7023,9 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
         if (!r || !isFinite(r.lat) || !isFinite(r.lng)) return;
         var key = (+r.lat).toFixed(5) + ',' + (+r.lng).toFixed(5);
         if (seen[key]) return; seen[key] = 1;
-        out.push({ name: r.title || r.parcel || r.road || q, addr: r.parcel || r.road || '', lat: +r.lat, lng: +r.lng, kind: kind });
+        out.push({ name: r.title || r.parcel || r.road || r.name || q, addr: r.parcel || r.road || r.addr || '', lat: +r.lat, lng: +r.lng, kind: kind });
       }
+      local.forEach(function (r) { push(r, '저장'); });   /* 저장 조사 먼저 */
       (res[0] || []).forEach(function (r) { push(r, '장소'); });
       (res[1] || []).forEach(function (r) { push(r, '주소'); });
       return out;
@@ -7027,8 +7054,9 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
   function fmtD(m) { return m < 1000 ? Math.round(m / 10) * 10 + 'm' : (m / 1000).toFixed(m < 10000 ? 1 : 0) + 'km'; }
   function fmtT(s) { var m = Math.round(s / 60); return m < 60 ? m + '분' : Math.floor(m / 60) + '시간 ' + (m % 60) + '분'; }
 
-  var st = { start: null, end: null, route: null, steps: [], idx: 0, guiding: false, watch: null, lastReroute: 0, markers: [],
+  var st = { start: null, end: null, via: [], route: null, steps: [], idx: 0, guiding: false, watch: null, lastReroute: 0, markers: [],
     mode: lsGet('tenar_navMode', 'mix'), alt: {}, ci: 0, car: null, carH: 0, prev: null, follow: true, prog: false, voice: lsGet('tenar_navVoice', '1') === '1', said: {} };
+  var VIA_MAX = 5;   /* [v286] 경유지 최대 개수(카카오 자동차 길찾기 waypoints 한도) */
   function modeOf(id) { return MODES.filter(function (m) { return m.id === id; })[0] || MODES[0]; }
 
   /* ───── 음성 안내 (Web Speech · 한국어) ───── */
@@ -7065,6 +7093,24 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
 
   /* ───── 지점 고르기 ───── */
   function ptHtml(p) { return p ? esc(p.name) + (p.cur ? ' <small class="muted">(GPS ±' + Math.round(p.acc || 0) + 'm)</small>' : '') : '<span class="muted">고르세요</span>'; }
+  /* [v286·요청] 경유지 영역 HTML — 출발·도착 사이에 경유지 목록(순서 바꾸기 ▲▼·삭제 ✕)과 「경유 추가」 버튼을 그린다. */
+  function viaHtml() {
+    var h = '';
+    (st.via || []).forEach(function (v, i) {
+      h += '<div class="nv-pick nv-via"><b>🟡 경유 ' + (i + 1) + '</b><div class="val">' + ptHtml(v) + '</div>' +
+        '<span class="nv-via-btns">' +
+        '<button class="btn sm" data-viaup="' + i + '" title="위로"' + (i === 0 ? ' disabled' : '') + '>▲</button>' +
+        '<button class="btn sm" data-viadn="' + i + '" title="아래로"' + (i === (st.via.length - 1) ? ' disabled' : '') + '>▼</button>' +
+        '<button class="btn sm" data-viadel="' + i + '" title="삭제">✕</button></span></div>';
+    });
+    var canAdd = (st.via || []).length < VIA_MAX;
+    h += '<div class="row nv-via-add" style="margin-top:0">' +
+      (canAdd
+        ? '<button class="btn sm" data-p="via:cur">＋경유 ◎현위치</button><button class="btn sm" data-p="via:site">＋경유 내 핀</button><button class="btn sm" data-p="via:map">＋경유 지도</button><button class="btn sm" data-p="via:search">＋경유 🔍</button>'
+        : '<span class="muted" style="font-size:12px;padding:4px 2px">경유지 최대 ' + VIA_MAX + '곳까지</span>') +
+      '</div>';
+    return h;
+  }
   function myPos() {
     return new Promise(function (res) {
       if (!navigator.geolocation) { res(null); return; }
@@ -7073,9 +7119,17 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
     });
   }
   /* v6.4 which = 'start'·'end' 또는 고른 지점을 받는 함수(집·사무실 저장). 함수면 label에 이름 */
-  function lbl(which) { return typeof which === 'function' ? which.label : which === 'start' ? '출발' : '도착'; }
+  function lbl(which) { return typeof which === 'function' ? which.label : which === 'start' ? '출발' : which === 'via' ? '경유' : '도착'; }
   function setPt(which, p) {
     if (typeof which === 'function') { which(p); return; }
+    /* [v286·요청] 경유지 — 출발·도착 사이에 여러 곳 추가(최대 VIA_MAX). 추가하면 출발·도착이 있으면 바로 다시 계산. */
+    if (which === 'via') {
+      st.via = st.via || [];
+      if (st.via.length >= VIA_MAX) { A().toast('경유지는 최대 ' + VIA_MAX + '곳까지 추가할 수 있습니다'); return; }
+      st.via.push(p); st.alt = {};
+      if (st.start && st.end) { open(); go(); } else open();
+      return;
+    }
     st[which] = p; st.alt = {};
     /* [v284·요청] 지도·검색·내 핀으로 지점을 고르면 '경로 보기' 버튼을 누르지 않아도 바로 경로가 계산되어
        요약(▶ 안내 시작)이 나오도록 한다. 출발이 비어 있으면 현재 위치로 채운 뒤 계산한다. */
@@ -7179,6 +7233,7 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
       '<button type="button" class="nv-favset" data-favset title="집·사무실 주소 바꾸기">✎</button></div>' +
       '<div class="nv-pick"><b>🟢 출발</b><div class="val">' + ptHtml(st.start) + '</div><span></span></div>' +
       '<div class="row" style="margin-top:0"><button class="btn sm" data-p="start:cur">◎ 현재 위치</button><button class="btn sm" data-p="start:site">내 핀</button><button class="btn sm" data-p="start:map">지도에서</button><button class="btn sm" data-p="start:search">🔍 검색</button></div>' +
+      viaHtml() +
       '<div class="nv-pick"><b>🔴 도착</b><div class="val">' + ptHtml(st.end) + '</div><button class="btn sm" id="nvSwap" title="출발·도착 바꾸기">⇅</button></div>' +
       '<div class="row" style="margin-top:0"><button class="btn sm" data-p="end:site">내 핀</button><button class="btn sm" data-p="end:map">지도에서</button><button class="btn sm" data-p="end:search">🔍 검색</button></div>' +
       '<label class="fld">경로 고르기</label><div class="nv-modes">' + MODES.map(function (m) {
@@ -7196,9 +7251,14 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
         if (k[1] === 'map') pickOnMap(which);
         else if (k[1] === 'site') pickSite(which);
         else if (k[1] === 'search') pickSearch(which, '');
-        else { A().toast('현재 위치를 확인하는 중…'); myPos().then(function (p) { if (!p) { A().toast('현재 위치를 확인하지 못했습니다 (위치 권한 확인)'); return; } st[which] = p; open(); }); }
+        else { A().toast('현재 위치를 확인하는 중…'); myPos().then(function (p) { if (!p) { A().toast('현재 위치를 확인하지 못했습니다 (위치 권한 확인)'); return; } setPt(which, p); }); }
       });
     });
+    /* [v286·요청] 경유지 순서 바꾸기·삭제 — 바꾸면 창을 다시 그리고, 출발·도착이 있으면 바로 다시 계산 */
+    function _viaChanged() { st.alt = {}; open(); if (st.start && st.end) go(); }
+    body.querySelectorAll('[data-viaup]').forEach(function (b) { b.addEventListener('click', function () { var i = +b.getAttribute('data-viaup'); if (i > 0) { var t = st.via[i - 1]; st.via[i - 1] = st.via[i]; st.via[i] = t; _viaChanged(); } }); });
+    body.querySelectorAll('[data-viadn]').forEach(function (b) { b.addEventListener('click', function () { var i = +b.getAttribute('data-viadn'); if (i < st.via.length - 1) { var t = st.via[i + 1]; st.via[i + 1] = st.via[i]; st.via[i] = t; _viaChanged(); } }); });
+    body.querySelectorAll('[data-viadel]').forEach(function (b) { b.addEventListener('click', function () { var i = +b.getAttribute('data-viadel'); st.via.splice(i, 1); _viaChanged(); } ); });
     body.querySelectorAll('[data-fav]').forEach(function (b) { b.addEventListener('click', function () { goFav(b.getAttribute('data-fav')); }); });
     body.querySelector('[data-favset]').addEventListener('click', function () {
       var bd = A().openSheet('✎ 집·사무실 주소', '<div class="row"><button class="btn" style="flex:1" data-k="home">🏠 집 주소 저장·바꾸기</button><button class="btn" style="flex:1" data-k="work">🏢 사무실 주소 저장·바꾸기</button></div><div class="row"><button class="btn" data-k="back">← 길찾기 창</button></div>');
@@ -7278,27 +7338,40 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
     return out;
   }
   var VICON = { 1: '🚗', 2: '🚗', 3: '🚗', 4: '🏁', 5: '🏁', 6: '🏁', 9: '↗', 10: '↱', 11: '↱', 12: '↶', 13: '↶', 14: '↰', 15: '↰', 16: '↖', 18: '↗', 19: '↖', 20: '↗', 21: '↖', 23: '↗', 24: '↖', 26: '⟳', 27: '⟳', 37: '↗', 38: '↖' };
-  function valhalla(a, b, mode) {
-    var q = { locations: [{ lat: +a.lat.toFixed(6), lon: +a.lng.toFixed(6) }, { lat: +b.lat.toFixed(6), lon: +b.lng.toFixed(6) }],
-      costing: 'auto', costing_options: { auto: modeOf(mode).opt }, language: 'ko-KR', units: 'kilometers' };
+  function valhalla(a, b, mode, vias) {
+    /* [v286·요청] 경유지 — 출발·경유·도착을 locations 로 넘기고, 여러 leg 로 와도 shape·maneuver를 이어붙인다. */
+    var locs = [{ lat: +a.lat.toFixed(6), lon: +a.lng.toFixed(6) }];
+    (vias || []).forEach(function (v) { locs.push({ lat: +v.lat.toFixed(6), lon: +v.lng.toFixed(6) }); });
+    locs.push({ lat: +b.lat.toFixed(6), lon: +b.lng.toFixed(6) });
+    var q = { locations: locs, costing: 'auto', costing_options: { auto: modeOf(mode).opt }, language: 'ko-KR', units: 'kilometers' };
     return fetch(VALHALLA + '?json=' + encodeURIComponent(JSON.stringify(q))).then(function (r) { return r.json(); }).then(function (d) {
-      var leg = d && d.trip && d.trip.legs && d.trip.legs[0]; if (!leg) return null;
-      var c = decode6(leg.shape);
-      return { src: 'valhalla', mode: mode, distance: d.trip.summary.length * 1000, duration: d.trip.summary.time, coords: c,
-        steps: leg.maneuvers.map(function (m) {
+      var legs = d && d.trip && d.trip.legs; if (!legs || !legs.length) return null;
+      var c = [], steps = [];
+      legs.forEach(function (leg) {
+        var cs = decode6(leg.shape), base = c.length;
+        (leg.maneuvers || []).forEach(function (m) {
           var v = m.verbal_pre_transition_instruction || m.instruction || '';
           if (/[A-Za-z]{3}/.test(v)) v = m.instruction || '';
-          return { text: m.instruction || '', voice: v.trim(), icon: VICON[m.type] || '↑', distance: (m.length || 0) * 1000, time: m.time || 0, si: Math.min(m.begin_shape_index || 0, c.length - 1), loc: c[Math.min(m.begin_shape_index || 0, c.length - 1)] };
-        }) };
+          var li = Math.min(m.begin_shape_index || 0, cs.length - 1);
+          steps.push({ text: m.instruction || '', voice: v.trim(), icon: VICON[m.type] || '↑', distance: (m.length || 0) * 1000, time: m.time || 0, si: base + li, loc: cs[li] });
+        });
+        c = c.concat(cs);
+      });
+      return { src: 'valhalla', mode: mode, distance: d.trip.summary.length * 1000, duration: d.trip.summary.time, coords: c, steps: steps };
     });
   }
-  function osrm(a, b, mode) {
-    var url = OSRM + a.lng.toFixed(6) + ',' + a.lat.toFixed(6) + ';' + b.lng.toFixed(6) + ',' + b.lat.toFixed(6) + '?overview=full&geometries=geojson&steps=true';
+  function osrm(a, b, mode, vias) {
+    /* [v286·요청] 경유지 — 좌표를 출발;경유;…;도착 으로 잇는다. 전체 geometry 는 그대로 쓰고, leg 별 steps 를 이어붙인다. */
+    var pts = [a].concat(vias || []).concat([b]);
+    var coordStr = pts.map(function (p) { return p.lng.toFixed(6) + ',' + p.lat.toFixed(6); }).join(';');
+    var url = OSRM + coordStr + '?overview=full&geometries=geojson&steps=true';
     return fetch(url).then(function (r) { return r.json(); }).then(function (d) {
       if (!d || d.code !== 'Ok' || !d.routes || !d.routes[0]) return null;
-      var r = d.routes[0];
-      return { src: 'osrm', mode: mode, distance: r.distance, duration: r.duration, coords: r.geometry.coordinates,
-        steps: (r.legs[0] && r.legs[0].steps || []).filter(function (s) { return s.maneuver; }).map(function (s) { var t = osrmText(s); return { text: t[0], voice: t[0], icon: t[1], distance: s.distance, time: s.duration || 0, loc: s.maneuver.location }; }) };
+      var r = d.routes[0], steps = [];
+      (r.legs || []).forEach(function (leg) {
+        (leg.steps || []).filter(function (s) { return s.maneuver; }).forEach(function (s) { var t = osrmText(s); steps.push({ text: t[0], voice: t[0], icon: t[1], distance: s.distance, time: s.duration || 0, loc: s.maneuver.location }); });
+      });
+      return { src: 'osrm', mode: mode, distance: r.distance, duration: r.duration, coords: r.geometry.coordinates, steps: steps };
     });
   }
   function kstDay() { return new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); }
@@ -7314,10 +7387,12 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
     return '↑';
   }
   /* 카카오모빌리티 자동차 길찾기 — 회전 금지·실시간 교통 반영. 화면 형식(coords·steps)으로 바꿔 돌려줌 */
-  function kakao(a, b, mode) {
+  function kakao(a, b, mode, vias) {
     var pm = KPRI[mode] || KPRI.mix;
     var o = a.lng.toFixed(6) + ',' + a.lat.toFixed(6) + (a.cur && st.guiding && isFinite(st.carH) ? ',angle=' + Math.round(st.carH) % 360 : '');
-    var q = 'origin=' + encodeURIComponent(o) + '&destination=' + encodeURIComponent(b.lng.toFixed(6) + ',' + b.lat.toFixed(6)) + '&priority=' + pm[0] + (pm[1] ? '&avoid=' + pm[1] : '');
+    /* [v286·요청] 경유지 — 카카오 waypoints(x,y 를 | 로 이어붙임). 섹션이 여러 개로 와도 아래 roads·guides 합치기가 그대로 처리한다. */
+    var wp = (vias && vias.length) ? '&waypoints=' + encodeURIComponent(vias.map(function (v) { return v.lng.toFixed(6) + ',' + v.lat.toFixed(6); }).join('|')) : '';
+    var q = 'origin=' + encodeURIComponent(o) + '&destination=' + encodeURIComponent(b.lng.toFixed(6) + ',' + b.lat.toFixed(6)) + wp + '&priority=' + pm[0] + (pm[1] ? '&avoid=' + pm[1] : '');
     return fetch(KAKAO_RELAY.replace(/\/$/, '') + '/directions?' + q).then(function (r) {
       if (r.status === 429) { lsSet(KAKAO_OFF_KEY, kstDay()); return null; }   /* 오늘 무료 한도 다 씀 → 오늘은 무료 경로 */
       if (!r.ok) { if (r.status >= 500) kakaoFailAt = Date.now(); return null; }
@@ -7341,10 +7416,12 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
   }
   function route(a, b, mode, quiet, noKakao) {
     if (!a || !b) return Promise.resolve(null);
+    /* [v286·요청] 경유지 — 세 엔진 모두에 같은 경유지 목록을 넘겨 출발→경유…→도착 순서로 계산한다. */
+    var vias = (st.via || []).filter(function (v) { return v && isFinite(v.lat) && isFinite(v.lng); });
     if (!quiet) A().toast('경로를 계산하는 중…');
-    var first = !noKakao && kakaoReady() ? kakao(a, b, mode).catch(function () { kakaoFailAt = Date.now(); return null; }) : Promise.resolve(null);
-    return first.then(function (r) { return r || valhalla(a, b, mode); }).catch(function () { return null; }).then(function (r) {
-      return r || osrm(a, b, mode).catch(function () { return null; });
+    var first = !noKakao && kakaoReady() ? kakao(a, b, mode, vias).catch(function () { kakaoFailAt = Date.now(); return null; }) : Promise.resolve(null);
+    return first.then(function (r) { return r || valhalla(a, b, mode, vias); }).catch(function () { return null; }).then(function (r) {
+      return r || osrm(a, b, mode, vias).catch(function () { return null; });
     }).then(function (r) {
       if (!r && !quiet) A().toast('경로를 찾지 못했습니다 (인터넷 확인, 도로에서 너무 먼 위치일 수 있습니다)');
       return r;
@@ -7426,6 +7503,12 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
       if (!x[2]) return;
       var el = document.createElement('div'); el.className = 'nv-flag ' + x[0]; el.textContent = x[1];
       st.markers.push(new maplibregl.Marker({ element: el }).setLngLat([x[2].lng, x[2].lat]).addTo(map));
+    });
+    /* [v286·요청] 경유지 마커 — 노란 번호 깃발로 출발·도착 사이 경유 순서를 표시한다. */
+    (st.via || []).forEach(function (v, i) {
+      if (!v || !isFinite(v.lat) || !isFinite(v.lng)) return;
+      var el = document.createElement('div'); el.className = 'nv-flag v'; el.textContent = (i + 1); el.title = '경유 ' + (i + 1);
+      st.markers.push(new maplibregl.Marker({ element: el }).setLngLat([v.lng, v.lat]).addTo(map));
     });
     /* [v284·요청] 유턴 지점은 지도에도 유턴 표시(↶). 안내 step 중 아이콘이 유턴('↶')인 지점에 마커를 찍는다.
        (카카오 guide type 3·OSRM uturn 모두 '↶' 아이콘으로 통일되어 있음) */
@@ -10358,6 +10441,9 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
   }
   /* [v84-1] 도구별 작물 목록은 TOOL_CROPS(상단 단일 상수)에서 가져온다 */
   var MEAS_CROPS = [TOOL_CROPS.meas];   /* 측정도구 작물 (그룹 1개) */
+  /* [v285·요청] 작물 조사 없이 면적·길이만 재는 경우(농가경제·농비 등)를 위한 지목 선택지.
+     고르면 measCrop에 '논/밭/대지'가 들어가 핀 이름·라벨·전송에 그대로 쓰인다(작물과 같은 칸, 하나만 선택). */
+  var MEAS_LANDTYPES = ['논', '밭', '대지'];
   var FP_CROP_NAMES = TOOL_CROPS.fp;    /* 포구도구(실측) 작물 */
   function measSetupLabel() {
     var s = surveyMeasureState;
@@ -10426,6 +10512,22 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
       });
       cWrap.appendChild(g);
     });
+    /* [v285·요청] 지목(논·밭·대지) — 작물 조사 없이 면적·길이만 잴 때 고른다. measCrop에 들어가 핀 이름이 그 지목이 된다.
+       작물 버튼과 같은 cWrap 안에 두어 하나만 선택되게(한쪽 고르면 다른 선택 해제). */
+    var lgHint = el('div', null, '<div class="addr-label" style="margin-top:8px;">지목만 (작물 조사 없이 면적·길이)</div>');
+    cWrap.appendChild(lgHint);
+    var lg = el('div'); lg.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:4px 0;';
+    MEAS_LANDTYPES.forEach(function (cp) {
+      var b = el('button', 'sheet-btn' + (s.measCrop === cp ? ' active' : ''), cp);
+      b.style.cssText = 'flex:0 0 auto;padding:6px 14px;';
+      b.addEventListener('click', function () {
+        s.measCrop = (s.measCrop === cp) ? '' : cp;
+        cWrap.querySelectorAll('.sheet-btn').forEach(function (x) { x.classList.remove('active'); });
+        if (s.measCrop) b.classList.add('active');
+      });
+      lg.appendChild(b);
+    });
+    cWrap.appendChild(lg);
     box.appendChild(cWrap);
 
     /* [v224·1] 연락처 섹션(기본 닫힘) — 연결 핀/조사표(청취) 연락처를 초기값으로, 「조사표에서 가져오기」 지원 */
