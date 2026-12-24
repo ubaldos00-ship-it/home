@@ -1,4 +1,5 @@
-<!-- map_v289.html (v289 · TENAR V1.8) · 저장: 2026-12-23 18:19 KST · [v289·요청] PC(넓은 화면)에서 날씨 칩(#wxChip)이 가로로 길게 늘어나던 것 수정 — 부모 flex가 교차축 stretch 해서 inline-flex 칩이 전체 너비로 늘어남. align-self:flex-start + width:fit-content로 내용만큼만, 상한 min(70vw,360px). ※ CSS 1곳만. 아래 v288 포함. [v288·요청] ①지도 사진 썸네일을 확대할수록 크게 — pmSizeFor 확대 상한 52→88px(축소쪽 기울기는 그대로라 축소 모습은 동일). 가까이 볼수록 어떤 사진인지 확인 쉽게. ②지도 '실측조사' 바로가기 바 아래 날씨·미세먼지 칩(#wxChip) 추가 — 어디고 v6.9 날씨 이식 + 미세먼지. 누르면 날씨 창: 지금(체감·습도·바람·구름·미세먼지 PM10/PM2.5 등급), 시간별 36h, 7일, 장기(16일·3개월), 기상청·에어코리아 바로가기. 자료 Open-Meteo 예보 + Open-Meteo Air Quality(둘 다 키 없음·좌표만). 15분 캐시. 시트·도구 열리면 칩 숨김. ※ 계산·전송·저장·사진 데이터 무변경. 라이브 폰 확인 필요. 아래 v287 포함. [v287·요청] 길찾기 🔍검색을 실시간 입력 검색으로 — 글자를 치는 동안(디바운스 230ms) 연관 결과가 아래에 바로 뜬다. 저장된 조사(생산량 핀·조사구·작물명)는 네트워크 없이 즉시 표시(동기 매칭 tnNavLocal + 어댑터 searchLocal), 카카오 장소·주소는 받는 대로 합쳐 다시 그린다. 이전에는 검색 버튼(submit)에서만 돌아 타이핑 중 결과가 안 보이고 조사구·작물 검색이 안 되는 것처럼 보였다. ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요. 아래 v286 포함. [v286·요청] ①네비 경유지(중간에 들르는 곳) — 출발·도착 사이에 경유지를 여러 곳(최대 5) 추가·순서 바꾸기(▲▼)·삭제(✕). 세 경로 엔진(카카오 waypoints·Valhalla locations·OSRM 다좌표) 모두 출발→경유…→도착 순으로 계산하고, 지도에 노란 번호 마커로 표시. ②길찾기 검색 확장 — 저장된 조사(생산량 핀 + 조사구)를 초성(예: ㄷㅂ)·부분이름으로 먼저 찾고(그다음 카카오 장소·주소), '저장' 태그로 구분 표시. ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요(카카오 중계·경유지·검색). 아래 v285 포함. [v285·요청] 측정도구 '지역·작물' 선택에 지목(논·밭·대지) 추가 — 농가경제·농비처럼 작물 조사 없이 면적·길이만 재는 경우를 위해, 작물 목록 아래 「지목만」 그룹(논·밭·대지)을 두어 고르면 measCrop에 그 지목이 들어간다. 그러면 측정 핀 이름·라벨·전송이 '논/밭/대지'가 된다. 작물 버튼과 같은 칸이라 하나만 선택된다(한쪽 고르면 다른 선택 해제). MEAS_LANDTYPES 상수 + openMeasSetupSheet 지목 그룹 렌더. ※ 계산·전송 경로 무변경. 아래 v284 포함. [v284·요청] ①조사구목록(농비 등) 항목 재탭 시 핀 정보 팝업 — 목록 항목 1탭=지도만 이동(목록 유지·항목 선택표시), 이미 선택된 항목을 다시 탭하면 그 핀 정보 팝업(areaOpenPlotSheet)을 연다. 팝업 닫기(뒤로가기)는 _areaCloseReturn=openAreaSheet로 다시 조사구목록을 연다. 변경=목록 leaf 클릭 핸들러 1곳(_areaSelectedId 비교 분기). ②지도 상단 🎁 답례품 버튼에 'beta' 뱃지(.sb-beta, 오른쪽 위 모서리). ③길찾기 검색 버그 수정 — 어디고 이식 때 tnNavSearch 정의가 빠져 호출 시 ReferenceError가 나서 집·사무실·출발·도착의 🔍 검색이 모두 안 되던 것을, 카카오 키워드(장소)+주소·지번 검색을 합쳐 반환하도록 tnNavSearch 정의 추가. ④지도·검색·내 핀으로 지점을 고르면 '경로 보기' 버튼 없이 바로 경로를 계산해 요약(▶ 안내 시작)이 나오게(setPt에서 출발·도착이 모두 정해지면 자동 go, 출발 없으면 현재 위치로 채움). ⑤경로 엔진은 이미 카카오맵 우선(KAKAO_RELAY)→Valhalla→OSRM 폴백이라 안내도 카카오 경로를 쓴다. 하단 안내문이 'OpenStreetMap으로 계산'이라 오해되던 문구를 '카카오맵 길찾기(한도·실패 시 OSM)'로 고침. ⑥유턴 지점을 지도에도 표시 — 안내 step 아이콘이 유턴('↶')인 지점에 보라색 유턴 마커(.nv-uturn). ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요(카카오 중계·음성·마커). -->
+<!-- map_v290.html (v290 · TENAR V1.8) · 저장: 2026-12-24 KST · [v290·요청] 교통상황 추가 — 오른쪽 위 레이어 버튼 아래 🚦 교통 버튼(기본 꺼짐, 켠 상태 기억). 도로에 원활·서행·정체 색 선 + 범례·관측시각. 국가교통정보센터 새 교통소통정보(신) + 어디고 도로 모양 자료 사용(어디고 v7.6 이식). ITS 키는 이 파일에 없음(어디고 js/nearby.js에서 읽음). ※ 계산·전송·저장·사진·길찾기 무변경. -->
+<!-- (이전) map_v289.html (v289 · TENAR V1.8) · 저장: 2026-12-23 18:19 KST · [v289·요청] PC(넓은 화면)에서 날씨 칩(#wxChip)이 가로로 길게 늘어나던 것 수정 — 부모 flex가 교차축 stretch 해서 inline-flex 칩이 전체 너비로 늘어남. align-self:flex-start + width:fit-content로 내용만큼만, 상한 min(70vw,360px). ※ CSS 1곳만. 아래 v288 포함. [v288·요청] ①지도 사진 썸네일을 확대할수록 크게 — pmSizeFor 확대 상한 52→88px(축소쪽 기울기는 그대로라 축소 모습은 동일). 가까이 볼수록 어떤 사진인지 확인 쉽게. ②지도 '실측조사' 바로가기 바 아래 날씨·미세먼지 칩(#wxChip) 추가 — 어디고 v6.9 날씨 이식 + 미세먼지. 누르면 날씨 창: 지금(체감·습도·바람·구름·미세먼지 PM10/PM2.5 등급), 시간별 36h, 7일, 장기(16일·3개월), 기상청·에어코리아 바로가기. 자료 Open-Meteo 예보 + Open-Meteo Air Quality(둘 다 키 없음·좌표만). 15분 캐시. 시트·도구 열리면 칩 숨김. ※ 계산·전송·저장·사진 데이터 무변경. 라이브 폰 확인 필요. 아래 v287 포함. [v287·요청] 길찾기 🔍검색을 실시간 입력 검색으로 — 글자를 치는 동안(디바운스 230ms) 연관 결과가 아래에 바로 뜬다. 저장된 조사(생산량 핀·조사구·작물명)는 네트워크 없이 즉시 표시(동기 매칭 tnNavLocal + 어댑터 searchLocal), 카카오 장소·주소는 받는 대로 합쳐 다시 그린다. 이전에는 검색 버튼(submit)에서만 돌아 타이핑 중 결과가 안 보이고 조사구·작물 검색이 안 되는 것처럼 보였다. ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요. 아래 v286 포함. [v286·요청] ①네비 경유지(중간에 들르는 곳) — 출발·도착 사이에 경유지를 여러 곳(최대 5) 추가·순서 바꾸기(▲▼)·삭제(✕). 세 경로 엔진(카카오 waypoints·Valhalla locations·OSRM 다좌표) 모두 출발→경유…→도착 순으로 계산하고, 지도에 노란 번호 마커로 표시. ②길찾기 검색 확장 — 저장된 조사(생산량 핀 + 조사구)를 초성(예: ㄷㅂ)·부분이름으로 먼저 찾고(그다음 카카오 장소·주소), '저장' 태그로 구분 표시. ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요(카카오 중계·경유지·검색). 아래 v285 포함. [v285·요청] 측정도구 '지역·작물' 선택에 지목(논·밭·대지) 추가 — 농가경제·농비처럼 작물 조사 없이 면적·길이만 재는 경우를 위해, 작물 목록 아래 「지목만」 그룹(논·밭·대지)을 두어 고르면 measCrop에 그 지목이 들어간다. 그러면 측정 핀 이름·라벨·전송이 '논/밭/대지'가 된다. 작물 버튼과 같은 칸이라 하나만 선택된다(한쪽 고르면 다른 선택 해제). MEAS_LANDTYPES 상수 + openMeasSetupSheet 지목 그룹 렌더. ※ 계산·전송 경로 무변경. 아래 v284 포함. [v284·요청] ①조사구목록(농비 등) 항목 재탭 시 핀 정보 팝업 — 목록 항목 1탭=지도만 이동(목록 유지·항목 선택표시), 이미 선택된 항목을 다시 탭하면 그 핀 정보 팝업(areaOpenPlotSheet)을 연다. 팝업 닫기(뒤로가기)는 _areaCloseReturn=openAreaSheet로 다시 조사구목록을 연다. 변경=목록 leaf 클릭 핸들러 1곳(_areaSelectedId 비교 분기). ②지도 상단 🎁 답례품 버튼에 'beta' 뱃지(.sb-beta, 오른쪽 위 모서리). ③길찾기 검색 버그 수정 — 어디고 이식 때 tnNavSearch 정의가 빠져 호출 시 ReferenceError가 나서 집·사무실·출발·도착의 🔍 검색이 모두 안 되던 것을, 카카오 키워드(장소)+주소·지번 검색을 합쳐 반환하도록 tnNavSearch 정의 추가. ④지도·검색·내 핀으로 지점을 고르면 '경로 보기' 버튼 없이 바로 경로를 계산해 요약(▶ 안내 시작)이 나오게(setPt에서 출발·도착이 모두 정해지면 자동 go, 출발 없으면 현재 위치로 채움). ⑤경로 엔진은 이미 카카오맵 우선(KAKAO_RELAY)→Valhalla→OSRM 폴백이라 안내도 카카오 경로를 쓴다. 하단 안내문이 'OpenStreetMap으로 계산'이라 오해되던 문구를 '카카오맵 길찾기(한도·실패 시 OSM)'로 고침. ⑥유턴 지점을 지도에도 표시 — 안내 step 아이콘이 유턴('↶')인 지점에 보라색 유턴 마커(.nv-uturn). ※ 계산·전송·저장 로직 무변경. 라이브 폰 확인 필요(카카오 중계·음성·마커). -->
 <!-- (이전) map_v283.html (v283 · TENAR V1.8) · 저장: 2026-12-21 KST · [v283·요청] 텐아르 지도 안 길찾기를 어디고 v6.5 길찾기와 똑같이 — 🏠 집·🏢 사무실(한 번 누르면 현재 위치에서 바로 출발, ✎로 바꾸기, 저장 키 tenar_navHome/tenar_navWork), 출발 버튼 순서 현재 위치·내 핀·지도에서·검색 / 도착 내 핀·지도에서·검색, 경로 4가지 거리·시간을 카카오로 바로 계산, 안내 화살표 76px·남은 거리 36px, 지도에서 고를 때 주소 3초까지 기다림, 단속카메라 구분(신호·과속·신호+과속, 🚦/📷, 음성에 구분 이름). ※ 조사표·측정·계산 무변경. -->
 <!-- (이전) map_v282.html (v282 · TENAR V1.8) · 저장: 2026-12-20 KST · [v282·요청] JSON 내보내기(암호화) 때 암호를 두 번 입력받아 확인 — 규칙(9자리 이상·공백없음) 통과 후 「🔐 암호 확인」 재입력, 두 입력이 다르면 처음부터 다시(틀림 안내). 오타로 복구불가 백업 생기는 것 방지. 가져오기(복호화)는 그대로 1회. 암호 미저장(세션 RAM)·암호화 방식(PBKDF2 210000+AES-GCM) 무변경. -->
 <!-- map_v281.html (v281 · TENAR V1.8) · 저장: 2026-12-20 00:32 KST · [v281·요청·보안] 기기 자동암호화 열쇠를 localStorage 평문 Base64 보관에서 IndexedDB(__tenar_keyvault) 비추출(extractable:false) CryptoKey 금고로 전환. getDeviceKey만 교체. 기존 열쇠값 그대로 import → 기존 암호화 자료 복호화 동일. 저장+자가검증(재조회+암복호 왕복) 통과 시에만 localStorage 평문 삭제. IndexedDB 미지원·사생활모드 등 실패 시 기존 localStorage 방식 유지(자료 손실 0). 암복호 호출부·공유JSON(PBKDF2) 무변경. -->
@@ -1880,6 +1881,9 @@ try{if(/Android/i.test(navigator.userAgent))document.documentElement.classList.a
         <path d="M4.9 15.9 2.6 17.1 12 22l9.4-4.9-2.3-1.2-7.1 3.7-7.1-3.7Z" fill="currentColor"/>
       </svg>
     </button>
+    <!-- [v290·요청] 교통상황 켜기/끄기 — TrafMod -->
+    <button class="side-btn" id="btnTraffic" type="button" title="교통상황" aria-label="교통상황" aria-pressed="false">🚦<span class="sb-label">교통</span></button>
+    <div id="trafLegend" hidden></div>
     <!-- [v71-4] 나침반 버튼 : 방향추적으로 지도가 회전 중일 때만 표시 -->
     <button class="side-btn ico" id="btnCompass" type="button" title="북쪽 정렬" aria-label="북쪽 정렬" style="display:none;">
       <svg id="compassSvg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
@@ -18641,6 +18645,7 @@ on('fpTNewSurvey', startNewSurveyFp);   /* [v48-1] 완료 중에도 다음 필�
   window._map = map;
   window._survey = surveyMeasureState;
   window._tenarMap = {
+    showToast: showToast,   /* [v290] TrafMod 알림용 */
     getFavs: getFavs, setFavs: setFavs, refreshFavPins: refreshFavPins,
     openFavSheet: openFavSheet, openLayerSheet: openLayerSheet, openHereSheet: openHereSheet,
     openPinSaveSheet: openPinSaveSheet, openSheet: openSheet, closeSheet: closeSheet,
@@ -19589,6 +19594,132 @@ try{
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   } catch (e) { try { console.warn('WxMod init fail', e); } catch (_) {} }
+})();
+</script>
+<!-- ===================== [교통상황 모듈 TrafMod · v290] =====================
+     오른쪽 위 🚦 교통 버튼 → 도로에 원활(초록)·서행(노랑)·정체(빨강) 선. 어디고 v7.6 교통상황 이식.
+     · 속도: 국가교통정보센터(ITS). 가까이 = 교통소통정보(신) newTrafficInfo, 넓게·신 API 실패 = trafficInfo(응답이 작음)
+     · 도로 모양: 어디고 저장소 data/links (표준노드링크) — 이 저장소에는 올리지 않음
+     · ITS 키: 이 파일에 적지 않음. 어디고 js/nearby.js 의 ITS_KEY 를 읽어 씀 → 키를 바꾸면 어디고만 고치면 됨
+     · 호출 아끼기: 켰을 때만, 받아 둔 범위 안이면 5분에 한 번, 새 범위라도 2분에 한 번 (월 한도를 어디고와 함께 씀) -->
+<style>
+  #btnTraffic { margin-bottom: 13px; }
+  #btnTraffic.active { background: #1a73e8; }
+  #trafLegend { position: absolute; right: 52px; top: 59px; background: rgba(255,255,255,.95); border-radius: 10px; padding: 5px 9px; font-size: 11.5px; font-weight: 700; color: #333; line-height: 1.5; white-space: nowrap; box-shadow: 0 1px 5px rgba(0,0,0,.3); pointer-events: none; }
+  #trafLegend i { display: inline-block; width: 13px; height: 4px; border-radius: 2px; vertical-align: middle; margin: 0 3px 0 6px; } #trafLegend i:first-child { margin-left: 0; }
+  #trafLegend small { display: block; font-weight: 600; color: #666; font-size: 10.5px; }
+  body.field-mode #btnTraffic, body.field-mode #trafLegend { display: none !important; }
+</style>
+<script>
+(function () {
+  'use strict';
+  try {
+  var ODIGO = 'https://ubaldos00-ship-it.github.io/odigo/', LINK_DIR = ODIGO + 'data/links/', ITS = 'https://openapi.its.go.kr:9443/';
+  var KEY = 'tenar_traffic', MIN_Z = 11, MINOR_Z = 14, REFRESH = 300000, GAP = 120000, NEW_MAX = 0.05;
+  var COL = { 0: '#adb5bd', 1: '#2b9a3e', 2: '#f2b705', 3: '#d9230f' };
+  var map, btn, leg, on = false, meta = null, metaP = null, keyP = null, cells = {}, links = {}, speeds = {};
+  var box = null, tryAt = 0, newFail = 0, obs = '', ab = null, timer = null, iv = null, seq = 0;
+  function toast(m) { var t = window._tenarMap; if (t && t.showToast) t.showToast(m, 4000, 'info'); }
+  function say(m) { if (leg) { leg.hidden = false; leg.textContent = m; } }
+  function getJ(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); }); }
+  function loadMeta() { return metaP || (metaP = getJ(LINK_DIR + 'meta.json').then(function (m) { m.has = {}; ['major', 'minor'].forEach(function (g) { m[g].forEach(function (c) { m.has[g + '/' + c] = 1; }); }); meta = m; }).catch(function (e) { metaP = null; throw e; })); }
+  function itsKey() { return keyP || (keyP = fetch(ODIGO + 'js/nearby.js').then(function (r) { if (!r.ok) throw new Error('key'); return r.text(); }).then(function (t) { var m = /ITS_KEY = '([^']+)'/.exec(t); if (!m) throw new Error('key'); return m[1]; }).catch(function (e) { keyP = null; throw e; })); }
+  function loadCell(k) {
+    if (!meta.has[k]) return Promise.resolve();
+    return cells[k] || (cells[k] = getJ(LINK_DIR + k + '.json').then(function (d) {
+      d.l.forEach(function (r) { var e = r[3], co = [], x = 0, y = 0; for (var i = 0; i < e.length; i += 2) { x += e[i]; y += e[i + 1]; co.push([x / 1e5, y / 1e5]); } links[r[0]] = { rank: r[2], c: co, ms: r[4] || 0 }; });
+    }).catch(function (e) { delete cells[k]; throw e; }));
+  }
+  function age(t) { return t ? (Date.now() - Date.parse(t.slice(0, 4) + '-' + t.slice(4, 6) + '-' + t.slice(6, 8) + 'T' + t.slice(8, 10) + ':' + t.slice(10, 12) + ':00+09:00')) / 60000 : 1e9; }
+  /* 상태 = 제한속도 대비(원활 80%↑·서행 40~80%·정체 40%↓, ITS 지도와 같은 기준). 60분 넘은 관측 = 정보 없음 */
+  function status(L, s) {
+    if (!s || s.v == null || age(s.t) > 60) return 0;
+    if (L.ms > 0) { var q = s.v / L.ms; return q >= 0.8 ? 1 : q >= 0.4 ? 2 : 3; }
+    var f = L.rank === 101 || L.rank === 102; return s.v >= (f ? 70 : 30) ? 1 : s.v >= (f ? 40 : 15) ? 2 : 3;
+  }
+  function layers() {
+    if (map.getSource('tf-src')) return;
+    map.addSource('tf-src', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+    /* 측정 도형·저장 핀·길 안내 선보다 아래 */
+    var before = map.getLayer('selected-parcel-fill') ? 'selected-parcel-fill' : undefined, lay = { 'line-cap': 'butt', 'line-join': 'round' };
+    function w(a, b, c) { return ['interpolate', ['linear'], ['zoom'], 11, a, 14, b, 17, c]; }
+    var OFF = w(1.8, 3, 4.8);   /* 진행 방향 오른쪽으로 띄움 = 두 방향이 나뉘어 보임 */
+    map.addLayer({ id: 'tf-case', type: 'line', source: 'tf-src', minzoom: MIN_Z, layout: lay, paint: { 'line-color': '#fff', 'line-width': w(3.2, 5, 8), 'line-offset': OFF, 'line-opacity': 0.85 } }, before);
+    map.addLayer({ id: 'tf-line', type: 'line', source: 'tf-src', minzoom: MIN_Z, layout: lay, paint: { 'line-color': ['match', ['get', 'st'], 1, COL[1], 2, COL[2], 3, COL[3], COL[0]], 'line-width': w(2, 3.5, 6), 'line-offset': OFF, 'line-opacity': ['case', ['==', ['get', 'old'], 1], 0.5, 0.97] } }, before);
+  }
+  function vis(v) { ['tf-case', 'tf-line'].forEach(function (id) { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none'); }); }
+  function legend() {
+    leg.hidden = false;
+    leg.innerHTML = '<i style="background:' + COL[1] + '"></i>원활<i style="background:' + COL[2] + '"></i>서행<i style="background:' + COL[3] + '"></i>정체<small>' + (obs ? obs.slice(8, 10) + ':' + obs.slice(10, 12) + ' 관측' : '관측 없음') + ' · 국가교통정보센터</small>';
+  }
+  function draw() {
+    if (!on) return 0;
+    var b = map.getBounds(), z = map.getZoom(), s = b.getSouth(), w = b.getWest(), n = b.getNorth(), e = b.getEast(), F = [];
+    Object.keys(links).forEach(function (id) {
+      var L = links[id], sp = speeds[id]; if (L.rank === 107 && z < MINOR_Z) return;
+      if (!sp && (!box || box.old)) return;   /* 옛 API에 없는 구간은 회색으로 그리지 않음 */
+      if (!L.c.some(function (p) { return p[0] >= w && p[0] <= e && p[1] >= s && p[1] <= n; })) return;
+      F.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: L.c }, properties: { id: id, st: status(L, sp), old: sp && age(sp.t) > 15 ? 1 : 0 } });
+    });
+    map.getSource('tf-src').setData({ type: 'FeatureCollection', features: F }); return F.filter(function (f) { return f.properties.st; }).length;
+  }
+  function show(none) { if (draw()) legend(); else say(none); }   /* 속도 있는 선이 없으면 범례 대신 이유 */
+  function ask(path, B, sig) {
+    return itsKey().then(function (k) {
+      return fetch(ITS + path + '?apiKey=' + encodeURIComponent(k) + '&type=all' + (path === 'newTrafficInfo' ? '&drcType=all' : '') + '&minX=' + B.w.toFixed(5) + '&maxX=' + B.e.toFixed(5) + '&minY=' + B.s.toFixed(5) + '&maxY=' + B.n.toFixed(5) + '&getType=json', { signal: sig });
+    }).then(function (r) { return r.json().catch(function () { return null; }).then(function (j) {
+      var c = j && j.header && String(j.header.resultCode);
+      if (c === '4001') { var q = new Error('quota'); q.quota = true; throw q; }
+      if (!r.ok || !j || (c && c !== '0')) throw new Error('its'); return j; }); });
+  }
+  function later(ms) { clearTimeout(timer); timer = setTimeout(refresh, ms); }
+  function refresh() {
+    if (!on || document.hidden) return;
+    var b = map.getBounds(), z = map.getZoom(), W = b.getEast() - b.getWest(), H = b.getNorth() - b.getSouth(), my = ++seq;
+    if (z < MIN_Z || W > 0.8) { say('지도를 더 확대하면 보입니다'); return; }
+    var c = meta.cell, ids = [];
+    for (var y = Math.floor(b.getSouth() / c); y <= Math.floor(b.getNorth() / c); y++) for (var x = Math.floor(b.getWest() / c); x <= Math.floor(b.getEast() / c); x++) { ids.push('major/' + y + '_' + x); if (z >= MINOR_Z) ids.push('minor/' + y + '_' + x); }
+    var shapes = Promise.all(ids.map(loadCell));
+    /* 가까이 볼 때도 둘레 약 3km까지 받음 → 길 안내로 차가 움직여도 다시 덜 부름 */
+    var pw = Math.max(0.03, W * 0.5), ph = Math.max(0.03, H * 0.5), now = Date.now();
+    var B = { w: b.getWest() - pw, e: b.getEast() + pw, s: b.getSouth() - ph, n: b.getNorth() + ph, at: now };
+    var useNew = (B.e - B.w) * (B.n - B.s) <= NEW_MAX && now - newFail > 600000; B.old = !useNew;
+    var up = box && box.old && useNew, inside = box && !up && b.getWest() >= box.w && b.getEast() <= box.e && b.getSouth() >= box.s && b.getNorth() <= box.n, gap = up ? 15000 : GAP;
+    if ((inside && now - box.at < REFRESH - 5000) || now - tryAt < gap) {
+      if (!(inside && now - box.at < REFRESH - 5000)) later(gap - (now - tryAt) + 200);
+      shapes.then(function () { if (my === seq) show(inside ? '이 화면에는 교통정보가 없습니다' : '잠시 후 불러옵니다 (최대 2분)'); }, function () {}); return;
+    }
+    tryAt = now; if (ab) ab.abort(); ab = new AbortController(); var sig = ab.signal;
+    if (!box) say('교통상황 불러오는 중…');
+    var got = useNew ? ask('newTrafficInfo', B, sig).catch(function (e) { if (sig.aborted || e.quota) throw e; newFail = Date.now(); B.old = true; return ask('trafficInfo', B, sig); }) : ask('trafficInfo', B, sig);
+    var sp = got.then(function (j) {
+      var it = (j.body && j.body.items) || []; if (!Array.isArray(it)) it = [it]; box = B;
+      it.forEach(function (i) { var v = parseFloat(i.speed), t = String(i.createdDate || ''); speeds[String(i.linkId)] = { v: isFinite(v) ? v : null, t: t }; if (t > obs) obs = t; });
+    });
+    Promise.all([shapes, sp]).then(function () { if (on && !sig.aborted) show('이 화면에는 교통정보가 없습니다'); }, function (e) {
+      if (!on || sig.aborted || (e && e.name === 'AbortError')) return;
+      toast(e && e.quota ? '국가교통정보센터 이번 달 호출 한도가 다 찼습니다. 다음 달 1일에 다시 열립니다.' : '교통상황을 불러오지 못했습니다. 잠시 후 다시 시도합니다.');
+      show('교통상황을 불러오지 못했습니다'); later(GAP + 200);
+    });
+  }
+  function set(v) {
+    on = v; btn.classList.toggle('active', v); btn.setAttribute('aria-pressed', v ? 'true' : 'false');
+    try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {}
+    clearInterval(iv); clearTimeout(timer);
+    if (!v) { seq++; if (ab) { ab.abort(); tryAt = box ? box.at : 0; } vis(false); leg.hidden = true; return; }
+    layers(); vis(true); say('교통상황 불러오는 중…'); iv = setInterval(refresh, REFRESH);
+    loadMeta().then(function () { if (on) refresh(); }, function () { if (!on) return; set(false); toast('도로 자료를 불러오지 못했습니다. 잠시 후 다시 켜세요.'); });
+  }
+  function start() {
+    btn = document.getElementById('btnTraffic'); leg = document.getElementById('trafLegend'); map = window._map;
+    if (!btn || !leg || !map || !map.getLayer || !map.getLayer('selected-parcel-fill')) { setTimeout(start, 400); return; }
+    btn.addEventListener('click', function () { set(!on); });
+    map.on('moveend', function () { if (on && meta) later(500); });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden && on && meta) refresh(); });
+    var sv = '0'; try { sv = localStorage.getItem(KEY); } catch (e) {} if (sv === '1') set(true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+  } catch (e) { try { console.warn('TrafMod init fail', e); } catch (_) {} }
 })();
 </script>
 </body>
