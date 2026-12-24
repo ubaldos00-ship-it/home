@@ -1,3 +1,4 @@
+<!-- chungchi.html (v155) · 저장: 2026-12-25 04:04 KST · [v155·버그수정 2건] ①맥류 조곡/정곡 불일치: KOSIS 라이브 맥류값은 정곡인데 화면·내장 기준은 조곡(공표 기준). loadLive에서 겉보리÷0.59·쌀보리÷0.68로 정곡→조곡 환산 후 반올림(밀은 동일, 환산 안 함). 환산 전엔 라이브 로드 후 기준값이 조곡의 59%·68%로 낮아 조사결과가 부풀어 보였음. ②전년 stale: 작물 선택 직후 라이브 로드 전 내장(옛) 전년·평년값(예: 고구마 경북 2024년 1461)이 잠깐 보이던 것 → 로드 중엔 「불러오는 중…」 표시(simplePrev/avg·rPrev/avg·전년평년 대비 막대)+라이브 응답 작물가드(늦게 온 옛 작물 응답은 화면 안 바꿈). 라이브 완료 후 실제값(고구마 경북 2025년 1418) 표시. graph·tonghab 무변경. -->
 <!-- chungchi.html (v154) · 저장: 2026-12-21 01:15 KST · [v154·요청] 청취 10a당 수량(KOSIS 비교자료) 소수 3자리 → 이전처럼 소수 첫째자리에서 사사오입(정수). AWS Lambda 라이브 값이 소수로 들어와 「지역별 5년 10a당 생산량」표·「지역별 비교」막대가 오른쪽으로 넘치던 것을, 수집 시점(loadLive)에서 Math.round로 정수화. 전년·평년·이력·막대 모두 정수. 참고자료 표시용만 정수화, 사용자 10a 계산 산식은 무변경. -->
 <!-- chungchi.html (v153) · 저장: 2026-12-20 KST · [v153·요청] JSON 내보내기(암호화) 때 암호 두 번 입력 확인 — 규칙 통과 후 「🔐 암호 확인」 재입력, 다르면 처음부터 다시. 오타 백업 방지. 가져오기 1회 유지. 암호 미저장·암호화방식 무변경. -->
 <!-- chungchi.html (v152) · 저장: 2026-12-20 00:32 KST · [v152·요청·보안] 기기 자동암호화 열쇠를 localStorage 평문 Base64에서 IndexedDB(__tenar_keyvault) 비추출 CryptoKey 금고로 전환. getDeviceKey만 교체(기존 열쇠값 그대로 import). 저장+자가검증 통과 시에만 localStorage 평문 삭제. 실패 시 기존 방식 유지(손실 0). 계산·저장/불러오기·공유JSON 무변경. -->
@@ -1472,6 +1473,7 @@ var LIVE_CROP_MAP={
   '감귤':'citrus','단감':'sweetPersimmon','떫은감':'persimmon','매실':'plum'
 };
 var _liveDone={};   /* 작물별 라이브 로드 완료 여부 */
+var _kosisBusy=false;   /* [v155] KOSIS 라이브 로드 중 — 내장(옛) 전년/평년 값 숨김 */
 function _shortProv(n){
   return ({'전국':'전국','서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천',
     '광주광역시':'광주','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','경기도':'경기',
@@ -1488,8 +1490,8 @@ function _setKosisSrc(kind){
 function loadLive(crop,done){
   done=done||function(){};
   var key=LIVE_CROP_MAP[crop];
-  if(!key){ KD_YEARS=EMBED_YEARS.slice(); _setKosisSrc('embedded'); done(); return; }
-  if(_liveDone[crop]){ _setKosisSrc('live'); done(); return; }
+  if(!key){ if(crop===sC){ KD_YEARS=EMBED_YEARS.slice(); _setKosisSrc('embedded'); } done(); return; }
+  if(_liveDone[crop]){ if(crop===sC) _setKosisSrc('live'); done(); return; }
   var url=KOSIS_API+'/kosis/regions?crop='+encodeURIComponent(key)+'&item=yield10a&startYear='+KOSIS_START+'&endYear='+KOSIS_END;
   var ac=(typeof AbortController!=='undefined')?new AbortController():null;
   var t=setTimeout(function(){ if(ac)try{ac.abort();}catch(e){} },12000);
@@ -1497,11 +1499,15 @@ function loadLive(crop,done){
     clearTimeout(t);
     if(j&&j.success&&j.regions&&j.years&&j.years.length){
       /* [v154] KOSIS 라이브 10a당 값이 소수 3자리로 들어와 표·막대가 오른쪽으로 넘침 → 내장자료처럼 정수로 반올림(소수 첫째자리에서 사사오입). 참고자료만 표시용으로 정수화, 사용자 계산 산식은 무변경. */
-      var obj={}; Object.keys(j.regions).forEach(function(fn){ obj[_shortProv(fn)]=(j.regions[fn]||[]).map(function(x){return (x==null||isNaN(x))?x:Math.round(x);}); });
-      KD[crop]=obj; KD_YEARS=j.years.slice(); _liveDone[crop]=true; _setKosisSrc('live');
-    } else { KD_YEARS=EMBED_YEARS.slice(); _setKosisSrc('embedded'); }
-    done();
-  }).catch(function(){ clearTimeout(t); KD_YEARS=EMBED_YEARS.slice(); _setKosisSrc('embedded'); done(); });
+      /* [v155] KOSIS 라이브 맥류 값은 정곡 기준. 화면·내장 기준값은 조곡(KOSIS 공표 기준). 겉보리·쌀보리는 정곡→조곡으로 환산(÷0.59·÷0.68) 후 반올림. 밀은 조곡=정곡 동일이라 환산 안 함. */
+      var _jkf=({'겉보리':0.59,'쌀보리':0.68})[crop]||0;
+      var obj={}; Object.keys(j.regions).forEach(function(fn){ obj[_shortProv(fn)]=(j.regions[fn]||[]).map(function(x){ if(x==null||isNaN(x))return x; return Math.round(_jkf?(x/_jkf):x); }); });
+      KD[crop]=obj; _liveDone[crop]=true;
+      /* [v155] 응답이 늦게 와 사용자가 이미 다른 작물을 고른 경우(crop!==sC) 화면 상태(연도헤더·출처칩·재렌더)는 바꾸지 않는다. 데이터(KD[crop])만 캐시. */
+      if(crop===sC){ KD_YEARS=j.years.slice(); _setKosisSrc('live'); }
+    } else { if(crop===sC){ KD_YEARS=EMBED_YEARS.slice(); _setKosisSrc('embedded'); } }
+    if(crop===sC) done();
+  }).catch(function(){ clearTimeout(t); if(crop===sC){ KD_YEARS=EMBED_YEARS.slice(); _setKosisSrc('embedded'); done(); } });
 }
 function _ccNeedSelect(what){
   var msg = what + '을(를) 먼저 선택해주세요.';
@@ -1657,8 +1663,11 @@ function selCrop(b){
     if(isBarleyCrop(sC)) syncGrainChips(row);   /* [v109] 빠른선택 칩 하이라이트 */
     rRow(row);
   });
-  uHT();updateHeadStatus();uAll();
-  loadLive(sC, uAll);   /* [v151] KOSIS 라이브 당겨와 KD 갱신 후 재렌더(실패 시 내장 유지) */
+  uHT();updateHeadStatus();
+  /* [v155] 라이브 대상 작물(겉보리·고구마 등)인데 아직 라이브 전이면, 내장(옛) 전년/평년 값을 숨김(불러오는 중). 라이브 완료 후 실제값으로 채움 — stale 값 노출 방지. */
+  _kosisBusy=(!!LIVE_CROP_MAP[sC] && !_liveDone[sC]);
+  uAll();
+  loadLive(sC, function(){ _kosisBusy=false; uAll(); });   /* [v151] KOSIS 라이브 당겨와 KD 갱신 후 재렌더(실패 시 내장 유지). [v155] 완료 시 숨김 해제. */
   // drum 유무 또는 맥류(빠른선택 칩) 여부가 바뀌면 rebuild
   const hadDrum=!!document.querySelector('#hRows .drum-box');
   const needDrum=(WO[sC]||[]).length>1;
@@ -2067,6 +2076,7 @@ function setSimpleCompare(per){
   const prevEl=document.getElementById('simplePrev'), avgEl=document.getElementById('simpleAvg');
   if(!prevEl||!avgEl)return;
   if(!sC||!sR){prevEl.textContent='작물 선택 전';avgEl.textContent='작물 선택 전';prevEl.className=avgEl.className='sc-val neutral';return;}
+  if(_kosisBusy){prevEl.textContent='불러오는 중…';avgEl.textContent='불러오는 중…';prevEl.className=avgEl.className='sc-val neutral';return;}   /* [v155] 라이브 전 stale 값 숨김 */
   const rd=KD[sC]?.[sR];
   const prev=rd?gLast(rd):0, avg=rd?gAvg(rd):0;
   function write(el,base){
@@ -2270,6 +2280,7 @@ function uRC(){
   avgEl.textContent='-'; prevEl.textContent='-'; avgEl.className='rv'; prevEl.className='rv';
   const pyBox=document.getElementById('pyeongCmpBox');
   const pyBody=document.getElementById('pyeongCmpBody');
+  if(_kosisBusy){ avgEl.textContent='불러오는 중…'; prevEl.textContent='불러오는 중…'; if(pyBox)pyBox.style.display='none'; return; }   /* [v155] 라이브 전 stale 값 숨김 */
   if(sC&&sR&&p>0){
     const rd=KD[sC]?.[sR];
     if(rd){
@@ -2308,6 +2319,7 @@ function uCh(){
   const kg=gRaw('tHK'),sqm=gRaw('tSm');
   const per=sqm>0?r1(kg/sqm*1000):0;
   const rd=KD[sC]?.[sR];if(!rd)return;
+  if(_kosisBusy){ try{['c1B','c2B'].forEach(function(id){var e=document.getElementById(id);if(e){e.className='cbg bn';e.textContent='불러오는 중…';}});['c1L','c2L'].forEach(function(id,i){var e=document.getElementById(id);if(e)e.innerHTML=(i===0?'전년':'평년')+' 대비 —';});}catch(e){} return; }   /* [v155] 라이브 전 stale 값 숨김 */
   const avgV=gAvg(rd),prevV=gLast(rd);
 
   function setD(lId,bId,mId,barId,base,cur,lbl){
