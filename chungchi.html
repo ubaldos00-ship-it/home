@@ -1,3 +1,4 @@
+<!-- chungchi.html (v157) · 저장: 2026-12-28 KST · [v157·요청] 전년 비교를 "바로 전 연도(Y-1)"로 고정. 2027-01-01부터 조회 창이 2022~2026으로 넘어가는데, 2026년 값이 아직 없는 작물(고구마·밀·복숭아 등 19개)에서 v156까지는 전년이 2025 등 더 과거로 내려갔다. 이제 전년=창의 마지막 연도(Y-1) 값으로 고정하고, 그 값이 없으면 "자료 없음"으로 표시(gLast 재정의: 마지막 non-null 찾기 → 마지막 연도 값). 평년은 창 안 있는 값들의 평균으로 그대로. 전년·평년 박스 아래 안내문 추가("값이 없으면 미공표 또는 결측치 자료일 수 있습니다"). 과거 자료는 창 연도 다 표시, 없는 칸만 빈값. KOSIS 조곡 전환(v156)·stale 가드(v155) 유지. tonghab도 동일 적용(별도). -->
 <!-- chungchi.html (v156) · 저장: 2026-12-26 01:23 KST · [v156·요청] 맥류(겉보리·쌀보리·밀) KOSIS 비교자료를 조곡 기준으로 직접 조회. v155는 정곡 표(DT_1ET0231)를 받아 ÷0.59·÷0.68로 조곡 환산했으나, 이번엔 LIVE_CROP_MAP을 조곡 표(DT_1ET0232·겉보리 10a=T49·쌀보리=T55·밀=T67)로 바꿔 라이브에서 조곡 값을 바로 받는다(환산 코드 제거). 전국 2021 조곡 겉보리 495·쌀보리 450·밀 423로 내장 조곡 및 KOSIS 공표와 일치. ※Lambda 설정 kosis-tables.json에 조곡 작물키(hullBarleyJogok·riceBarleyJogok·wheatJogok) 추가·재배포 필요. 전년 stale 가드(v155)·단수·계산·저장 무변경. -->
 <!-- chungchi.html (v155) · 저장: 2026-12-25 04:04 KST · [v155·버그수정 2건] ①맥류 조곡/정곡 불일치: KOSIS 라이브 맥류값은 정곡인데 화면·내장 기준은 조곡(공표 기준). loadLive에서 겉보리÷0.59·쌀보리÷0.68로 정곡→조곡 환산 후 반올림(밀은 동일, 환산 안 함). 환산 전엔 라이브 로드 후 기준값이 조곡의 59%·68%로 낮아 조사결과가 부풀어 보였음. ②전년 stale: 작물 선택 직후 라이브 로드 전 내장(옛) 전년·평년값(예: 고구마 경북 2024년 1461)이 잠깐 보이던 것 → 로드 중엔 「불러오는 중…」 표시(simplePrev/avg·rPrev/avg·전년평년 대비 막대)+라이브 응답 작물가드(늦게 온 옛 작물 응답은 화면 안 바꿈). 라이브 완료 후 실제값(고구마 경북 2025년 1418) 표시. graph·tonghab 무변경. -->
 <!-- chungchi.html (v154) · 저장: 2026-12-21 01:15 KST · [v154·요청] 청취 10a당 수량(KOSIS 비교자료) 소수 3자리 → 이전처럼 소수 첫째자리에서 사사오입(정수). AWS Lambda 라이브 값이 소수로 들어와 「지역별 5년 10a당 생산량」표·「지역별 비교」막대가 오른쪽으로 넘치던 것을, 수집 시점(loadLive)에서 Math.round로 정수화. 전년·평년·이력·막대 모두 정수. 참고자료 표시용만 정수화, 사용자 10a 계산 산식은 무변경. -->
@@ -1056,6 +1057,7 @@ input[readonly]{background:#f5f5f5!important;color:#888!important;border-color:#
       <div class="sc-box"><div class="sc-label">평년 대비</div><div class="sc-val neutral" id="simpleAvg">기준값 선택 전</div></div>
       <div class="sc-box"><div class="sc-label">전년 대비</div><div class="sc-val neutral" id="simplePrev">기준값 선택 전</div></div>
     </div>
+    <div class="sc-note" style="font-size:11px;color:#888;text-align:center;margin-top:5px;line-height:1.45;">전년 = 바로 전 연도(Y-1) 기준. 값이 없으면 미공표 또는 결측치 자료일 수 있습니다.</div>
     <div id="pyeongCmpBox" style="display:none;margin-top:10px;border-radius:10px;overflow:hidden;border:1.5px solid #c8e6c9;">
       <div style="background:#2e7d32;color:#fff;font-size:12px;font-weight:800;padding:6px 12px;">📐 평당(1평=3.3㎡) 생산량 비교</div>
       <table style="width:100%;border-collapse:collapse;font-size:12px;">
@@ -2100,7 +2102,8 @@ function uRes(){
 function uAll(){uKT();uRC();uCh();}
 
 function gAvg(a){const v=(a||[]).filter(x=>x!=null&&x>0);return v.length?r1(v.reduce((a,b)=>a+b)/v.length):0;}
-function gLast(a){return[...(a||[])].reverse().find(x=>x!=null&&x>0)||0;}
+/* [v157] 전년 = 조회 창의 마지막 연도(Y-1) 값으로 고정. v156까지는 마지막 non-null을 찾아, Y-1이 미공표면 더 과거 연도로 내려갔다. 이제 Y-1 값이 없거나 0이면 0을 반환 → 화면에 "자료 없음"으로 표시한다. 평년(gAvg)은 창 안 있는 값들의 평균으로 그대로. */
+function gLast(a){ if(!a||!a.length) return 0; const v=a[a.length-1]; return (v!=null&&v>0)?v:0; }
 
 /* [v114] 지방청(권역) 그룹 — 선택 지역이 속한 청의 시도끼리 비교(전국 + 같은 청) */
 const CC_CHEONG={

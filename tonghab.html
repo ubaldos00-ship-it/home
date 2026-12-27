@@ -1,3 +1,4 @@
+<!-- tonghab.html (v191) · 저장: 2026-12-28 KST · [v191·요청] 전년 비교를 "바로 전 연도(Y-1)"로 고정(청취 v157과 동일 정책). 2027-01-01부터 조회 창이 2022~2026으로 넘어가는데, 2026년 값이 아직 없는 작물에서 v190까지는 전년이 2025 등 더 과거로 내려갔다(_gLastT=마지막 non-null). 이제 _gLastT를 창의 마지막 연도(Y-1) 값으로 재정의하고, 그 값이 없거나 0이면 0 반환 → 표시부에서 "자료 없음"으로. ①국가데이터 비교(prod-stat-content): 전년·평년 기준값이 0이면 %계산(÷0) 대신 "자료 없음" 표시+안내문("전년=바로 전 연도(Y-1) 기준. 값이 없으면 미공표 또는 결측치 자료일 수 있습니다"). ②평당표·지역막대·논벼 시군표는 기존처럼 0이면 '—'/행생략. 평년(_gAvgT)은 창 안 있는 값 평균 그대로. 과거 자료는 창 연도 다 표시. 계산 산식·저장/불러오기 무변경. 아래는 v190 — [v190·요청] 실측 10a당 수량(KOSIS 비교자료) 소수 3자리 → 이전처럼 소수 첫째자리에서 사사오입(정수). AWS Lambda 라이브 값이 소수로 들어와 「지역별 5년 10a당 생산량」표·「지역별 비교」막대가 오른쪽으로 넘치던 것을, 수집 시점(loadLiveT·loadLiveNb 도·시군)에서 Math.round로 정수화. 전년·평년·이력·막대 모두 정수. 참고자료 표시용만 정수화, 사용자 10a 계산 산식은 무변경. -->
 <!-- tonghab.html (v190) · 저장: 2026-12-21 01:15 KST · [v190·요청] 실측 10a당 수량(KOSIS 비교자료) 소수 3자리 → 이전처럼 소수 첫째자리에서 사사오입(정수). AWS Lambda 라이브 값이 소수로 들어와 「지역별 5년 10a당 생산량」표·「지역별 비교」막대가 오른쪽으로 넘치던 것을, 수집 시점(loadLiveT·loadLiveNb 도·시군)에서 Math.round로 정수화. 전년·평년·이력·막대 모두 정수. 참고자료 표시용만 정수화, 사용자 10a 계산 산식은 무변경. -->
 <!-- tonghab.html (v189) · 저장: 2026-12-20 KST · [v189·요청] JSON 내보내기(암호화) 때 암호 두 번 입력 확인 — 규칙 통과 후 「🔐 암호 확인」 재입력, 다르면 처음부터 다시. 오타 백업 방지. 가져오기 1회 유지. 암호 미저장·암호화방식 무변경. -->
 <!-- tonghab.html (v188) · 저장: 2026-12-20 00:32 KST · [v188·요청·보안] 기기 자동암호화 열쇠를 localStorage 평문 Base64에서 IndexedDB(__tenar_keyvault) 비추출 CryptoKey 금고로 전환. getDeviceKey만 교체(기존 열쇠값 그대로 import). 저장+자가검증 통과 시에만 localStorage 평문 삭제. 실패 시 기존 방식 유지(손실 0). 계산·저장/불러오기·공유JSON 무변경. -->
@@ -7098,7 +7099,8 @@ var _FULL2ENG={'전국':'national','서울특별시':'seoul','부산광역시':'
   '전북특별자치도':'jeonbuk','전라남도':'jeonnam','경상북도':'gyeongbuk','경상남도':'gyeongnam','제주도':'jeju',
   '제주특별자치도':'jeju'};
 var _liveDoneT={};   /* statsKey별 라이브 로드 완료 여부 */
-function _gLastT(a){for(var i=a.length-1;i>=0;i--){if(a[i]!=null&&a[i]>0)return a[i];}return 0;}
+/* [v191] 전년 = 조회 창의 마지막 연도(Y-1) 값으로 고정. v190까지는 마지막 non-null을 찾아, Y-1이 미공표면 더 과거 연도로 내려갔다. 이제 Y-1 값이 없거나 0이면 0을 반환 → 화면에 "자료 없음"으로 표시(표시부에서 0 가드). 평년(_gAvgT)은 창 안 있는 값들의 평균으로 그대로. */
+function _gLastT(a){ if(!a||!a.length) return 0; var v=a[a.length-1]; return (v!=null&&v>0)?v:0; }
 function _gAvgT(a){var v=a.filter(function(x){return x!=null&&x>0;});return v.length?Math.round(v.reduce(function(p,q){return p+q;},0)/v.length):0;}
 function _setProdSrc(kind){
   var el=document.getElementById('prodKosisSrc'); if(!el)return;
@@ -7725,9 +7727,15 @@ function prodCalculate() {
                `<div class="pbar-fill pfill-same"></div>`;
     return `<div class="pcmp-item"><div class="pcmp-header"><span class="pcmp-name">${label} <span style="color:var(--p-text-hint);font-size:10px">(기준 ${prodFmtInt(ref)} kg)</span></span><span class="pbadge pbadge-${cls}">${bdg}</span></div><div class="pbar-chart-wrap"><div class="pbar-bg-left" style="width:46%"></div><div class="pbar-bg-right" style="width:46%"></div><div class="pbar-center-line"></div>${fill}</div><div class="pbar-labels"><span class="pbar-lbl" style="color:var(--p-red);font-size:10px">▼ 감소</span><span class="pbar-lbl pcenter" style="font-size:10px">기준값 (${prodFmtInt(ref)} kg)</span><span class="pbar-lbl" style="color:var(--p-blue);font-size:10px">증가 ▲</span></div></div>`;
   }
+  /* [v191] 전년(Y-1)·평년 기준값이 없으면(미공표·결측) %계산 대신 "자료 없음" 표시(÷0 방지). */
+  function prodCmpItemOr(label,ref,my){
+    if(ref==null||!(ref>0)) return '<div class="pcmp-item" style="padding:12px 14px;text-align:center;color:var(--p-text-hint);font-size:12px">'+label+' — 자료 없음</div>';
+    return prodCmpItem(label,ref,my);
+  }
   document.getElementById('prod-stat-content').innerHTML=
     (prev!==null&&mean!==null)
-    ?(prodCmpItem('전년 대비 ('+PROD_REGION_KO[region]+')',prev,avg)+prodCmpItem('평년 대비 ('+PROD_REGION_KO[region]+' 5년)',mean,avg))
+    ?(prodCmpItemOr('전년 대비 ('+PROD_REGION_KO[region]+')',prev,avg)+prodCmpItemOr('평년 대비 ('+PROD_REGION_KO[region]+' 5년)',mean,avg)
+      +'<div style="padding:8px 12px 2px;text-align:center;color:var(--p-text-hint);font-size:11px;line-height:1.45">전년 = 바로 전 연도(Y-1) 기준. 값이 없으면 미공표 또는 결측치 자료일 수 있습니다.</div>')
     :'<div style="padding:14px;text-align:center;color:var(--p-text-hint);font-size:13px">📍 지역을 선택하면 전년·평년 대비 분석이 표시됩니다.</div>';
   // 평당 비교표
   (function(){
