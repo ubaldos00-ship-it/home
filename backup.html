@@ -1,0 +1,403 @@
+<!-- backup.html (v1) · 저장: 2026-12-28 03:33 KST · [v1·요청] 통합 백업/복원 — 청취·실측·지도(답례품 포함)·그래프·사진을 한 번에 내보내기/불러오기. ①카테고리 선택(사진 기본 끔). ②백업 전 각 카테고리 항목 수·용량 표시, 마지막 백업 시각 기록(tenarBackupLog). ③파일은 비밀번호 기반(PBKDF2 210000·AES-GCM)으로 암호화 → 다른 기기에서도 복원. 기기열쇠로 암호화된 값(지도 조사구 등)은 백업 때 복호화해 넣고, 복원 때 그 기기 열쇠로 다시 암호화. ④복원은 덮어쓰기/병합 선택(병합은 로컬 자료 보존). 각 도구 파일 무수정, 같은 오리진 localStorage·IndexedDB 공유를 이용. ⑤TenarCrypto 보안계층은 chungchi와 동일 블록 재사용(같은 금고 __tenar_keyvault 접근). -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>텐아르 · 통합 백업</title>
+<script>
+(function(){
+  'use strict';
+  if(window.TenarCrypto) return;
+  var CRYPTO_OK = !!(window.crypto && window.crypto.subtle && window.TextEncoder);
+
+  function bufToB64(buf){ var b=new Uint8Array(buf),s=''; for(var i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s); }
+  function b64ToBuf(b64){ var bin=atob(b64),b=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) b[i]=bin.charCodeAt(i); return b.buffer; }
+  var enc = CRYPTO_OK ? new TextEncoder() : null;
+  var dec = CRYPTO_OK ? new TextDecoder() : null;
+  function kstNow(){ return new Date(Date.now()+9*3600000).toISOString().replace('Z','+09:00'); }
+
+  var DEVICE_KEY_NAME='__tenar_secure_device_key_v1';
+  var _rawGet=localStorage.getItem.bind(localStorage);
+  var _rawSet=localStorage.setItem.bind(localStorage);
+
+  function generateDeviceKey(){ return bufToB64(crypto.getRandomValues(new Uint8Array(32)).buffer); }
+  var _rawRemove=localStorage.removeItem.bind(localStorage);
+  /* [금고] 기기 자동암호화 열쇠를 비추출 CryptoKey로 IndexedDB(__tenar_keyvault)에 보관.
+     localStorage 평문 Base64는 자가검증(저장 재확인 + 암복호 왕복) 통과 시에만 삭제한다.
+     IndexedDB 미지원·사생활모드 등 실패 시 기존 localStorage 방식 유지 → 자료 손실 0.
+     열쇠 "값"은 그대로 유지(기존 b64 import)라 기존 암호화 자료는 그대로 복호화된다. */
+  var _KV_DB='__tenar_keyvault', _KV_STORE='keys', _KV_ID='device-key-v1';
+  function _kvOpen(){ return new Promise(function(res,rej){ try{ var r=indexedDB.open(_KV_DB,1);
+    r.onupgradeneeded=function(e){ var db=e.target.result; if(!db.objectStoreNames.contains(_KV_STORE)) db.createObjectStore(_KV_STORE); };
+    r.onsuccess=function(e){ res(e.target.result); }; r.onerror=function(){ rej(r.error); };
+  }catch(e){ rej(e); } }); }
+  function _kvGet(){ return _kvOpen().then(function(db){ return new Promise(function(res,rej){ var tx=db.transaction(_KV_STORE,'readonly'); var rq=tx.objectStore(_KV_STORE).get(_KV_ID); rq.onsuccess=function(){ res(rq.result||null); }; rq.onerror=function(){ rej(rq.error); }; }); }); }
+  function _kvPut(key){ return _kvOpen().then(function(db){ return new Promise(function(res,rej){ var tx=db.transaction(_KV_STORE,'readwrite'); var rq=tx.objectStore(_KV_STORE).put(key,_KV_ID); rq.onsuccess=function(){ res(true); }; rq.onerror=function(){ rej(rq.error); }; }); }); }
+  async function _kvSelfTest(key){ var iv=crypto.getRandomValues(new Uint8Array(12)); var probe='__tenar_vault_selftest__';
+    var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv}, key, enc.encode(probe));
+    var pt=dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:iv}, key, ct)); return pt===probe; }
+  var _deviceKeyPromise=null;
+  function getDeviceKey(){
+    if(_deviceKeyPromise) return _deviceKeyPromise;
+    _deviceKeyPromise=(async function(){
+      /* 1) 금고에 비추출 열쇠가 있으면 그것 사용 */
+      try{ var ck=await _kvGet(); if(ck && ck.type==='secret') return ck; }catch(e){}
+      /* 2) 없으면 기존 localStorage 평문(없으면 신규 생성)을 비추출 import */
+      var b64=null, fromLS=false;
+      try{ b64=_rawGet(DEVICE_KEY_NAME); }catch(e){}
+      if(b64){ fromLS=true; } else { b64=generateDeviceKey(); }
+      var key=await crypto.subtle.importKey('raw', b64ToBuf(b64), {name:'AES-GCM'}, false, ['encrypt','decrypt']);
+      /* 3) 금고 저장 + 자가검증 통과 시 금고 열쇠 사용, localStorage 평문은 (있었으면) 삭제 */
+      try{
+        await _kvPut(key);
+        var back=await _kvGet();
+        if(back && back.type==='secret' && await _kvSelfTest(back)){
+          if(fromLS){ try{ _rawRemove(DEVICE_KEY_NAME); }catch(e){} }
+          return back;
+        }
+      }catch(e){}
+      /* 4) 금고 실패 → localStorage 폴백(기존 동작). 신규 열쇠면 localStorage에 보관(손실 방지) */
+      if(!fromLS){ try{ _rawSet(DEVICE_KEY_NAME,b64); }catch(e){} }
+      return key;
+    })();
+    return _deviceKeyPromise;
+  }
+
+  async function encryptForDeviceCache(plainStr, appName){
+    var key=await getDeviceKey();
+    var iv=crypto.getRandomValues(new Uint8Array(12));
+    var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv}, key, enc.encode(String(plainStr)));
+    return { tenarSecure:true, secureType:'device-cache', version:1, app:appName,
+             encryptedAt:kstNow(), algorithm:'AES-GCM', iv:bufToB64(iv.buffer), ciphertext:bufToB64(ct) };
+  }
+  async function decryptFromDeviceCache(obj){
+    var key=await getDeviceKey();
+    var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b64ToBuf(obj.iv))}, key, b64ToBuf(obj.ciphertext));
+    return dec.decode(pt);
+  }
+  async function _deriveKey(password, saltBuf, iterations){
+    var baseKey=await crypto.subtle.importKey('raw', enc.encode(String(password)), {name:'PBKDF2'}, false, ['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2', salt:new Uint8Array(saltBuf), iterations:iterations, hash:'SHA-256'},
+                                   baseKey, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+  }
+  async function encryptForPasswordFile(dataObj, password, appName){
+    var salt=crypto.getRandomValues(new Uint8Array(16));
+    var iv=crypto.getRandomValues(new Uint8Array(12));
+    var iterations=210000;
+    var key=await _deriveKey(password, salt.buffer, iterations);
+    var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv}, key, enc.encode(JSON.stringify(dataObj)));
+    return { tenarSecure:true, secureType:'password-file', version:1, app:appName, encryptedAt:kstNow(),
+             algorithm:'AES-GCM', kdf:'PBKDF2', iterations:iterations,
+             salt:bufToB64(salt.buffer), iv:bufToB64(iv.buffer), ciphertext:bufToB64(ct) };
+  }
+  async function decryptFromPasswordFile(obj, password){
+    var key=await _deriveKey(password, b64ToBuf(obj.salt), obj.iterations||210000);
+    var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(b64ToBuf(obj.iv))}, key, b64ToBuf(obj.ciphertext));
+    return JSON.parse(dec.decode(pt));
+  }
+  function isSecureObject(v){ return !!(v && typeof v==='object' && v.tenarSecure===true); }
+
+  window.TenarCrypto={
+    ok:CRYPTO_OK,
+    encryptForDeviceCache:encryptForDeviceCache, decryptFromDeviceCache:decryptFromDeviceCache,
+    encryptForPasswordFile:encryptForPasswordFile, decryptFromPasswordFile:decryptFromPasswordFile,
+    isSecureObject:isSecureObject, generateDeviceKey:generateDeviceKey, getDeviceKey:getDeviceKey,
+    arrayBufferToBase64:bufToB64, base64ToArrayBuffer:b64ToBuf
+  };
+})();
+</script>
+<style>
+  :root{ --bg:#0f1512; --card:#172220; --line:#28403a; --txt:#e8f0ec; --hint:#8aa39a; --grn:#2e7d52; --grn2:#1f5132; --red:#b3402f; --blue:#2563eb; }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body{ margin:0; background:var(--bg); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; font-size:15px; line-height:1.55; padding-bottom:40px; }
+  header{ background:var(--grn2); padding:14px 16px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:10; }
+  header .ttl{ font-size:17px; font-weight:800; }
+  header a.home{ margin-left:auto; color:#cfe8da; text-decoration:none; font-size:13px; font-weight:700; border:1px solid #3c6b53; padding:5px 10px; border-radius:9px; }
+  .wrap{ max-width:720px; margin:0 auto; padding:14px; }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px; }
+  .card h2{ margin:0 0 4px; font-size:15px; font-weight:800; }
+  .sub{ color:var(--hint); font-size:12px; margin:0 0 10px; }
+  .lastbak{ font-size:12px; color:var(--hint); margin:0 0 10px; }
+  .catrow{ display:flex; align-items:center; gap:10px; padding:10px 8px; border-top:1px solid var(--line); }
+  .catrow:first-of-type{ border-top:none; }
+  .catrow label.nm{ font-weight:700; flex:0 0 auto; min-width:92px; }
+  .catrow .meta{ margin-left:auto; text-align:right; font-size:12px; color:var(--hint); font-variant-numeric:tabular-nums; }
+  .catrow .meta b{ color:var(--txt); }
+  input[type=checkbox]{ width:20px; height:20px; accent-color:var(--grn); }
+  .warn{ font-size:11px; color:#e6b800; margin-top:3px; }
+  input[type=password],input[type=file]{ width:100%; padding:10px 12px; border-radius:10px; border:1px solid var(--line); background:#0d1512; color:var(--txt); font-size:14px; margin-top:8px; }
+  .totline{ margin-top:10px; font-size:13px; color:var(--hint); }
+  .totline b{ color:var(--txt); font-variant-numeric:tabular-nums; }
+  button.act{ width:100%; margin-top:12px; padding:13px; border:none; border-radius:12px; background:var(--grn); color:#fff; font-size:15px; font-weight:800; }
+  button.act:disabled{ background:#30453c; color:#7e938a; }
+  button.ghost{ background:transparent; border:1px solid var(--line); color:var(--txt); }
+  .summary{ background:#0d1512; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-top:10px; font-size:13px; display:none; }
+  .summary b{ color:var(--txt); }
+  .mode{ display:flex; gap:8px; margin-top:10px; }
+  .mode button{ flex:1; padding:9px; border-radius:10px; border:1px solid var(--line); background:#0d1512; color:var(--txt); font-size:13px; font-weight:700; }
+  .mode button.on{ background:var(--grn2); border-color:var(--grn); }
+  .note{ font-size:11px; color:var(--hint); line-height:1.5; margin-top:10px; }
+</style>
+</head>
+<body>
+<header>
+  <span class="ttl">📦 통합 백업 / 복원</span>
+  <a class="home" href="./index.html">홈</a>
+</header>
+<div class="wrap">
+
+  <div class="card">
+    <h2>백업 (내보내기)</h2>
+    <p class="sub">선택한 자료를 비밀번호로 암호화해 파일 1개로 저장합니다. 다른 기기에서도 그 비밀번호로 복원할 수 있습니다.</p>
+    <p class="lastbak" id="lastBak">마지막 백업: 기록 없음</p>
+
+    <div id="catList"><!-- 카테고리 행 동적 --></div>
+
+    <div class="totline">선택 합계: <b id="totCount">0</b>개 항목 · 약 <b id="totSize">0 KB</b></div>
+
+    <input type="password" id="bkPw" placeholder="백업 비밀번호 (복원 때 필요)" autocomplete="new-password">
+    <input type="password" id="bkPw2" placeholder="비밀번호 확인" autocomplete="new-password">
+    <button class="act" id="btnBackup" onclick="doBackup()">선택 자료 내보내기</button>
+    <p class="note">⚠ 비밀번호를 잊으면 백업 파일을 복원할 수 없습니다. 안전하게 보관하세요.</p>
+  </div>
+
+  <div class="card">
+    <h2>복원 (불러오기)</h2>
+    <p class="sub">백업 파일과 비밀번호로 이 기기에 자료를 되돌립니다.</p>
+    <input type="file" id="rsFile" accept=".tenarbak,.json,application/json">
+    <input type="password" id="rsPw" placeholder="백업할 때 쓴 비밀번호" autocomplete="off">
+    <button class="act ghost" id="btnRead" onclick="readFile()">파일 읽기</button>
+
+    <div class="summary" id="rsSummary"></div>
+    <div class="mode" id="rsMode" style="display:none">
+      <button id="modeOver" class="on" onclick="setMode('overwrite')">덮어쓰기</button>
+      <button id="modeMerge" onclick="setMode('merge')">병합(로컬 보존)</button>
+    </div>
+    <button class="act" id="btnRestore" style="display:none" onclick="doRestore()">이 기기에 복원</button>
+    <p class="note">덮어쓰기 = 백업 내용으로 교체. 병합 = 없는 자료만 추가하고 기기에 있는 자료는 그대로 둡니다.</p>
+  </div>
+
+</div>
+<script>
+(function(){
+'use strict';
+var TC = window.TenarCrypto;
+var PHOTO_DB='tenarPhotoDB', PHOTO_VER=1, PHOTO_STORES=['photos','thumbs','previews','originals','settings'];
+var BAK_LOG='tenarBackupLog';
+function nowKST(){ return new Date(Date.now()+9*3600000).toISOString().replace('Z','+09:00'); }
+
+/* 카테고리 정의 — localStorage 접두어(startsWith). 각 도구가 고유 접두어라 충돌 없음. */
+var CATS=[
+  {id:'chungchi', label:'청취조사', pfx:['chungchiSaveList','chungchiSave_','chungchiAutoSave_v1','isakAutoSave_v1','chungchi_sl_sort'], listKey:'chungchiSaveList'},
+  {id:'tonghab',  label:'실측조사', pfx:['tonghabSaveList','tonghabSave_','tonghabAutoSave_v1','tonghab_sl_sort'], listKey:'tonghabSaveList'},
+  {id:'map',      label:'지도(답례품 포함)', pfx:['tenar_map_favs_v1','tenarAreaPlots_','tenar_map_bulk','tenar_fav_','tenar_meas_','tenar_fieldplot_','tenar_pin_link','tenar_cropmig_','tenar_pending_survey_coord','tenar_day','tenar_go_field'], listKey:'tenar_map_favs_v1'},
+  {id:'graph',    label:'생산량 조회', pfx:['graphSaveList','graphSave_','kosisGraphLast'], listKey:'graphSaveList'},
+  {id:'photo',    label:'사진', photo:true, warn:'용량 큼 (사진 원본 포함)'}
+];
+
+function keyCat(k){
+  if(k.indexOf('__')===0) return null;   /* 기기열쇠 등 내부 키 제외 */
+  for(var i=0;i<CATS.length;i++){ var c=CATS[i]; if(c.photo) continue;
+    for(var j=0;j<c.pfx.length;j++){ if(k.indexOf(c.pfx[j])===0) return c.id; } }
+  return null;
+}
+function fmtSize(b){ if(b<1024) return b+' B'; if(b<1048576) return (b/1024).toFixed(1)+' KB'; return (b/1048576).toFixed(2)+' MB'; }
+function listLen(key){ try{ var a=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(a)?a.length:0; }catch(e){ return 0; } }
+
+/* localStorage 스캔: 카테고리별 키·바이트 */
+function scanLocal(){
+  var r={}; CATS.forEach(function(c){ if(!c.photo) r[c.id]={keys:[],bytes:0}; });
+  for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); var cat=keyCat(k); if(!cat) continue;
+    var v=localStorage.getItem(k)||''; r[cat].keys.push(k); r[cat].bytes+=(new Blob([k+v]).size); }
+  return r;
+}
+/* 카테고리별 "항목 수" (저장목록 기준, 없으면 키 수) */
+function catCount(c, scan){
+  if(c.photo) return null;
+  if(c.listKey && localStorage.getItem(c.listKey)!=null){ return listLen(c.listKey); }
+  return scan[c.id].keys.length;
+}
+
+/* ── IndexedDB (사진) ── */
+function pOpen(){ return new Promise(function(res,rej){ var r=indexedDB.open(PHOTO_DB,PHOTO_VER);
+  r.onupgradeneeded=function(e){ var db=e.target.result; PHOTO_STORES.forEach(function(s){ if(!db.objectStoreNames.contains(s)) db.createObjectStore(s,{keyPath:(s==='settings'?'k':'id')}); }); };
+  r.onsuccess=function(e){ res(e.target.result); }; r.onerror=function(){ rej(r.error); }; }); }
+function pAll(db,store){ return new Promise(function(res,rej){ try{ var tx=db.transaction(store,'readonly'); var rq=tx.objectStore(store).getAll(); rq.onsuccess=function(){ res(rq.result||[]); }; rq.onerror=function(){ rej(rq.error); }; }catch(e){ res([]); } }); }
+function pPut(db,store,val){ return new Promise(function(res,rej){ var tx=db.transaction(store,'readwrite'); var rq=tx.objectStore(store).put(val); rq.onsuccess=function(){ res(); }; rq.onerror=function(){ rej(rq.error); }; }); }
+function photoStats(){ return pOpen().then(function(db){
+  return Promise.all(PHOTO_STORES.map(function(s){ return pAll(db,s); })).then(function(arrs){
+    var count=0,bytes=0; arrs.forEach(function(rows,idx){ if(PHOTO_STORES[idx]==='photos') count=rows.length;
+      rows.forEach(function(row){ Object.keys(row).forEach(function(kk){ var v=row[kk]; if(v instanceof Blob) bytes+=v.size; else if(typeof v==='string') bytes+=v.length; }); }); });
+    return {count:count,bytes:bytes}; });
+}).catch(function(){ return {count:0,bytes:0}; }); }
+
+/* Blob ↔ dataURL */
+function blobToDataURL(b){ return new Promise(function(res){ var fr=new FileReader(); fr.onload=function(){ res(fr.result); }; fr.onerror=function(){ res(null); }; fr.readAsDataURL(b); }); }
+function dataURLToBlob(d){ try{ var a=d.split(','),m=a[0].match(/:(.*?);/)[1],bin=atob(a[1]),u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); return new Blob([u],{type:m}); }catch(e){ return null; } }
+
+/* ── UI 렌더 ── */
+var _scan=null, _photoStat={count:0,bytes:0};
+function render(){
+  _scan=scanLocal();
+  var html='';
+  CATS.forEach(function(c){
+    var cnt, size;
+    if(c.photo){ cnt=_photoStat.count; size=_photoStat.bytes; }
+    else { cnt=catCount(c,_scan); size=_scan[c.id].bytes; }
+    var checked=c.photo?'':'checked';
+    html+='<div class="catrow">'
+      +'<input type="checkbox" id="cat_'+c.id+'" '+checked+' onchange="window._recalc()">'
+      +'<label class="nm" for="cat_'+c.id+'">'+c.label+'</label>'
+      +'<span class="meta"><b>'+(cnt==null?'-':cnt)+'</b>개 · <b>'+fmtSize(size)+'</b>'
+      +(c.warn?'<div class="warn">⚠ '+c.warn+'</div>':'')+'</span></div>';
+  });
+  document.getElementById('catList').innerHTML=html;
+  showLastBak();
+  recalc();
+}
+function selectedCats(){ return CATS.filter(function(c){ var el=document.getElementById('cat_'+c.id); return el&&el.checked; }); }
+function recalc(){
+  var cnt=0,bytes=0;
+  selectedCats().forEach(function(c){ if(c.photo){ cnt+=_photoStat.count; bytes+=_photoStat.bytes; }
+    else { var n=catCount(c,_scan); cnt+=(n||0); bytes+=_scan[c.id].bytes; } });
+  document.getElementById('totCount').textContent=cnt;
+  document.getElementById('totSize').textContent=fmtSize(bytes);
+}
+window._recalc=recalc;
+function showLastBak(){
+  var log=[]; try{ log=JSON.parse(localStorage.getItem(BAK_LOG)||'[]'); }catch(e){}
+  var el=document.getElementById('lastBak');
+  if(!log.length){ el.textContent='마지막 백업: 기록 없음'; return; }
+  var last=log[log.length-1];
+  el.textContent='마지막 백업: '+(last.at||'-').replace('T',' ').slice(0,16)+' · '+(last.cats||[]).join('·')+' · '+fmtSize(last.bytes||0);
+}
+
+/* ── 백업 ── */
+window.doBackup=async function(){
+  var pw=document.getElementById('bkPw').value, pw2=document.getElementById('bkPw2').value;
+  var cats=selectedCats();
+  if(!cats.length){ alert('카테고리를 선택하세요'); return; }
+  if(!pw){ alert('백업 비밀번호를 입력하세요'); return; }
+  if(pw!==pw2){ alert('비밀번호가 서로 다릅니다'); return; }
+  var btn=document.getElementById('btnBackup'); btn.disabled=true; btn.textContent='암호화 중…';
+  try{
+    var bundle={ kind:'tenar-unified-backup', v:1, createdAt:nowKST(), cats:cats.map(function(c){return c.label;}), catIds:cats.map(function(c){return c.id;}), local:{}, photos:null, counts:{} };
+    /* localStorage */
+    for(var ci=0; ci<cats.length; ci++){ var c=cats[ci]; if(c.photo) continue;
+      var n=0;
+      for(var ki=0; ki<_scan[c.id].keys.length; ki++){ var k=_scan[c.id].keys[ki]; var raw=localStorage.getItem(k); if(raw==null) continue;
+        var entry={enc:false, v:raw};
+        try{ var o=JSON.parse(raw); if(TC.isSecureObject(o) && o.secureType==='device-cache'){ entry={enc:true, v:await TC.decryptFromDeviceCache(o)}; } }catch(e){}
+        bundle.local[k]=entry; n++;
+      }
+      bundle.counts[c.id]=catCount(c,_scan);
+    }
+    /* 사진 */
+    if(cats.some(function(c){return c.photo;})){
+      var db=await pOpen(); var photos={};
+      for(var si=0; si<PHOTO_STORES.length; si++){ var s=PHOTO_STORES[si]; var rows=await pAll(db,s); var out=[];
+        for(var ri=0; ri<rows.length; ri++){ var row=rows[ri]; var rec={}; var keys=Object.keys(row);
+          for(var kk=0; kk<keys.length; kk++){ var kn=keys[kk], val=row[kn];
+            if(val instanceof Blob){ rec[kn]={__blob:true, d:await blobToDataURL(val)}; } else rec[kn]=val; }
+          out.push(rec); }
+        photos[s]=out; }
+      bundle.photos=photos; bundle.counts.photo=_photoStat.count;
+    }
+    var encObj=await TC.encryptForPasswordFile(bundle, pw, 'tenar-unified-backup');
+    var str=JSON.stringify(encObj);
+    var bytes=new Blob([str]).size;
+    var fname='텐아르백업_'+(bundle.createdAt||'').replace(/[-:T]/g,'').slice(0,12)+'.tenarbak';
+    await saveFile(str, fname);
+    /* 기록 */
+    var log=[]; try{ log=JSON.parse(localStorage.getItem(BAK_LOG)||'[]'); }catch(e){}
+    log.push({ at:bundle.createdAt, cats:bundle.cats, bytes:bytes, counts:bundle.counts });
+    if(log.length>30) log=log.slice(-30);
+    try{ localStorage.setItem(BAK_LOG, JSON.stringify(log)); }catch(e){}
+    showLastBak();
+    toast('백업 완료 · '+fmtSize(bytes));
+  }catch(e){ alert('백업 실패: '+(e&&e.message||e)); }
+  btn.disabled=false; btn.textContent='선택 자료 내보내기';
+};
+
+async function saveFile(str, fname){
+  var blob=new Blob([str],{type:'application/json'});
+  if(navigator.canShare){ try{ var f=new File([blob],fname,{type:'application/json'});
+    if(navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:fname}); return; } }catch(e){} }
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname;
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+/* ── 복원 ── */
+var _rsBundle=null, _rsMode='overwrite';
+window.setMode=function(m){ _rsMode=m; document.getElementById('modeOver').classList.toggle('on',m==='overwrite'); document.getElementById('modeMerge').classList.toggle('on',m==='merge'); };
+window.readFile=async function(){
+  var f=document.getElementById('rsFile').files[0]; var pw=document.getElementById('rsPw').value;
+  if(!f){ alert('백업 파일을 선택하세요'); return; }
+  if(!pw){ alert('비밀번호를 입력하세요'); return; }
+  var btn=document.getElementById('btnRead'); btn.disabled=true; btn.textContent='복호화 중…';
+  try{
+    var text=await f.text(); var obj=JSON.parse(text);
+    if(!TC.isSecureObject(obj) || obj.secureType!=='password-file') throw new Error('백업 파일 형식이 아닙니다');
+    var bundle=await TC.decryptFromPasswordFile(obj, pw);
+    if(!bundle || bundle.kind!=='tenar-unified-backup') throw new Error('백업 내용이 올바르지 않습니다');
+    _rsBundle=bundle;
+    var lines='<b>백업 시각</b> '+(bundle.createdAt||'-').replace('T',' ').slice(0,16)+'<br><b>포함</b> '+(bundle.cats||[]).join(', ')+'<br>';
+    (bundle.catIds||[]).forEach(function(id){ var cc=bundle.counts?bundle.counts[id]:null; var lab=(CATS.filter(function(c){return c.id===id;})[0]||{}).label||id; lines+='· '+lab+': '+(cc==null?'-':cc)+'개<br>'; });
+    var sm=document.getElementById('rsSummary'); sm.innerHTML=lines; sm.style.display='block';
+    document.getElementById('rsMode').style.display='flex';
+    document.getElementById('btnRestore').style.display='block';
+  }catch(e){ alert('읽기 실패: '+(e&&e.message||e)+'\n(비밀번호 확인)'); }
+  btn.disabled=false; btn.textContent='파일 읽기';
+};
+window.doRestore=async function(){
+  if(!_rsBundle){ return; }
+  if(!confirm((_rsMode==='overwrite'?'덮어쓰기':'병합')+' 복원을 진행할까요?')) return;
+  var btn=document.getElementById('btnRestore'); btn.disabled=true; btn.textContent='복원 중…';
+  try{
+    var b=_rsBundle;
+    /* localStorage */
+    var listKeys={chungchiSaveList:1,tonghabSaveList:1,graphSaveList:1,tenar_map_favs_v1:1};
+    var keys=Object.keys(b.local||{});
+    for(var i=0;i<keys.length;i++){ var k=keys[i]; var entry=b.local[k];
+      var incoming=entry.v;   /* 평문 문자열 */
+      if(_rsMode==='merge'){
+        if(listKeys[k]){ incoming=mergeList(localStorage.getItem(k), incoming); }
+        else if(localStorage.getItem(k)!=null){ continue; }   /* 로컬 보존 */
+      }
+      if(entry.enc){ var o=await TC.encryptForDeviceCache(incoming, 'restore'); localStorage.setItem(k, JSON.stringify(o)); }
+      else localStorage.setItem(k, incoming);
+    }
+    /* 사진 */
+    if(b.photos){ var db=await pOpen();
+      for(var si=0; si<PHOTO_STORES.length; si++){ var s=PHOTO_STORES[si]; var rows=b.photos[s]||[];
+        for(var ri=0; ri<rows.length; ri++){ var rec=rows[ri]; var kp=(s==='settings'?'k':'id');
+          if(_rsMode==='merge' && rec[kp]!=null){ var cur=await pGet(db,s,rec[kp]); if(cur) continue; }
+          var row={}; var kn=Object.keys(rec);
+          for(var x=0;x<kn.length;x++){ var val=rec[kn[x]]; if(val&&val.__blob){ row[kn[x]]=dataURLToBlob(val.d); } else row[kn[x]]=val; }
+          await pPut(db,s,row); } }
+    }
+    toast('복원 완료. 각 도구에서 확인하세요.');
+    setTimeout(function(){ render(); }, 400);
+  }catch(e){ alert('복원 실패: '+(e&&e.message||e)); }
+  btn.disabled=false; btn.textContent='이 기기에 복원';
+};
+function pGet(db,store,key){ return new Promise(function(res){ try{ var rq=db.transaction(store,'readonly').objectStore(store).get(key); rq.onsuccess=function(){res(rq.result);}; rq.onerror=function(){res(null);}; }catch(e){ res(null); } }); }
+function mergeList(localRaw, incomingRaw){
+  try{ var a=JSON.parse(localRaw||'[]'); var b=JSON.parse(incomingRaw||'[]'); if(!Array.isArray(a)||!Array.isArray(b)) return incomingRaw;
+    var seen={}; a.forEach(function(x){ var id=(x&&(x.key||x.k||x.id)); if(id!=null) seen[id]=1; });
+    b.forEach(function(x){ var id=(x&&(x.key||x.k||x.id)); if(id==null||!seen[id]) a.push(x); });
+    return JSON.stringify(a);
+  }catch(e){ return incomingRaw; }
+}
+
+function toast(m){ try{ var t=document.createElement('div'); t.textContent=m; t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1f5132;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;z-index:99999;max-width:90vw;text-align:center'; document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 2600); }catch(e){} }
+
+/* 초기화 */
+if(!TC || !TC.ok){ document.querySelector('.wrap').innerHTML='<div class="card">이 브라우저는 보안 저장(WebCrypto)을 지원하지 않습니다. 백업을 쓸 수 없습니다.</div>'; }
+else { photoStats().then(function(ps){ _photoStat=ps; render(); }); }
+
+})();
+</script>
+</body>
+</html>
