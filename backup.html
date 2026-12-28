@@ -1,4 +1,4 @@
-<!-- backup.html (v3) · 저장: 2026-12-28 11:29 KST · [v3·요청] ①카테고리 순서 변경 — 실측조사 → 청취조사 순. ②생산량 조회 카테고리 삭제. ③이삭계산기 카테고리 추가(jusu.html, 저장키 isakSaveList_v1·isakData_·isakAutoSave_v1. isakAutoSave_v1은 청취에서 이삭으로 이동). ④건수 0 표시 버그 수정 — 저장 0건이어도 작업중 자료·즐겨찾기 등 키가 있으면 키 수로 표시(자료 있는데 0개로 보이던 문제). ⑤사진 기본 체크(정보만) + 하부 선택 「원본 이미지까지 포함」 추가 — 켜면 갤러리 원본 blob까지 백업·복원(thumbs·previews·originals 포함), 끄면 정보만(위치·작물·메모). 아래는 v2 — [v2·요청] ①백업 파일 확장자를 .tenarbak → .json 으로(내용은 그대로 JSON). 복원은 .json·.tenarbak 모두 받음. ②사진은 "정보만" 백업으로 변경 — 이미지 blob(thumbs·previews·originals) 제외, photos·settings 메타데이터(위치·작물·메모 등)만. 사진은 사진방(갤러리)에 그대로 있으므로 정보만 백업. 라벨 「사진(정보만)」. 복원도 photos·settings만 되돌림(이미지 복원 안 함). 아래는 v1 — [v1·요청] 통합 백업/복원 — 청취·실측·지도(답례품 포함)·그래프·사진을 한 번에 내보내기/불러오기. ①카테고리 선택(사진 기본 끔). ②백업 전 각 카테고리 항목 수·용량 표시, 마지막 백업 시각 기록(tenarBackupLog). ③파일은 비밀번호 기반(PBKDF2 210000·AES-GCM)으로 암호화 → 다른 기기에서도 복원. 기기열쇠로 암호화된 값(지도 조사구 등)은 백업 때 복호화해 넣고, 복원 때 그 기기 열쇠로 다시 암호화. ④복원은 덮어쓰기/병합 선택(병합은 로컬 자료 보존). 각 도구 파일 무수정, 같은 오리진 localStorage·IndexedDB 공유를 이용. ⑤TenarCrypto 보안계층은 chungchi와 동일 블록 재사용(같은 금고 __tenar_keyvault 접근). -->
+<!-- backup.html (v4) · 저장: 2026-12-28 13:18 KST · [v4·요청] 사진 원본 복원 때 용량 표시 — 백업 번들에 photoBytes 저장, 복원 요약에 「사진: N개 · 원본 포함/정보만 · 용량」 표시. 옛 백업은 photos로 재계산. 아래는 v3 — [v3·요청] ①카테고리 순서 변경 — 실측조사 → 청취조사 순. ②생산량 조회 카테고리 삭제. ③이삭계산기 카테고리 추가(jusu.html, 저장키 isakSaveList_v1·isakData_·isakAutoSave_v1. isakAutoSave_v1은 청취에서 이삭으로 이동). ④건수 0 표시 버그 수정 — 저장 0건이어도 작업중 자료·즐겨찾기 등 키가 있으면 키 수로 표시(자료 있는데 0개로 보이던 문제). ⑤사진 기본 체크(정보만) + 하부 선택 「원본 이미지까지 포함」 추가 — 켜면 갤러리 원본 blob까지 백업·복원(thumbs·previews·originals 포함), 끄면 정보만(위치·작물·메모). 아래는 v2 — [v2·요청] ①백업 파일 확장자를 .tenarbak → .json 으로(내용은 그대로 JSON). 복원은 .json·.tenarbak 모두 받음. ②사진은 "정보만" 백업으로 변경 — 이미지 blob(thumbs·previews·originals) 제외, photos·settings 메타데이터(위치·작물·메모 등)만. 사진은 사진방(갤러리)에 그대로 있으므로 정보만 백업. 라벨 「사진(정보만)」. 복원도 photos·settings만 되돌림(이미지 복원 안 함). 아래는 v1 — [v1·요청] 통합 백업/복원 — 청취·실측·지도(답례품 포함)·그래프·사진을 한 번에 내보내기/불러오기. ①카테고리 선택(사진 기본 끔). ②백업 전 각 카테고리 항목 수·용량 표시, 마지막 백업 시각 기록(tenarBackupLog). ③파일은 비밀번호 기반(PBKDF2 210000·AES-GCM)으로 암호화 → 다른 기기에서도 복원. 기기열쇠로 암호화된 값(지도 조사구 등)은 백업 때 복호화해 넣고, 복원 때 그 기기 열쇠로 다시 암호화. ④복원은 덮어쓰기/병합 선택(병합은 로컬 자료 보존). 각 도구 파일 무수정, 같은 오리진 localStorage·IndexedDB 공유를 이용. ⑤TenarCrypto 보안계층은 chungchi와 동일 블록 재사용(같은 금고 __tenar_keyvault 접근). -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -330,6 +330,7 @@ window.doBackup=async function(){
           out.push(rec); }
         photos[s]=out; }
       bundle.photos=photos; bundle.counts.photo=_photoStat.count;
+      bundle.photoBytes=(new Blob([JSON.stringify(photos)]).size);   /* [v4] 복원 때 용량 표시용 */
     }
     var encObj=await TC.encryptForPasswordFile(bundle, pw, 'tenar-unified-backup');
     var str=JSON.stringify(encObj);
@@ -370,7 +371,14 @@ window.readFile=async function(){
     if(!bundle || bundle.kind!=='tenar-unified-backup') throw new Error('백업 내용이 올바르지 않습니다');
     _rsBundle=bundle;
     var lines='<b>백업 시각</b> '+(bundle.createdAt||'-').replace('T',' ').slice(0,16)+'<br><b>포함</b> '+(bundle.cats||[]).join(', ')+'<br>';
-    (bundle.catIds||[]).forEach(function(id){ var cc=bundle.counts?bundle.counts[id]:null; var lab=(CATS.filter(function(c){return c.id===id;})[0]||{}).label||({graph:'생산량 조회'}[id])||id; lines+='· '+lab+': '+(cc==null?'-':cc)+'개<br>'; });
+    (bundle.catIds||[]).forEach(function(id){ var cc=bundle.counts?bundle.counts[id]:null; var lab=(CATS.filter(function(c){return c.id===id;})[0]||{}).label||({graph:'생산량 조회'}[id])||id;
+      var extra='';
+      if(id==='photo'){
+        var pb=bundle.photoBytes; if(pb==null && bundle.photos){ try{ pb=new Blob([JSON.stringify(bundle.photos)]).size; }catch(e){ pb=null; } }
+        var mode=(bundle.photosInfoOnly===false)?'원본 포함':'정보만';
+        extra=' · '+mode+(pb!=null?' · '+fmtSize(pb):'');
+      }
+      lines+='· '+lab+': '+(cc==null?'-':cc)+'개'+extra+'<br>'; });
     var sm=document.getElementById('rsSummary'); sm.innerHTML=lines; sm.style.display='block';
     document.getElementById('rsMode').style.display='flex';
     document.getElementById('btnRestore').style.display='block';
