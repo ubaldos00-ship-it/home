@@ -1,4 +1,4 @@
-<!-- tonghab.html (v191) · 저장: 2026-12-28 KST · [v191·요청] 전년 비교를 "바로 전 연도(Y-1)"로 고정(청취 v157과 동일 정책). 2027-01-01부터 조회 창이 2022~2026으로 넘어가는데, 2026년 값이 아직 없는 작물에서 v190까지는 전년이 2025 등 더 과거로 내려갔다(_gLastT=마지막 non-null). 이제 _gLastT를 창의 마지막 연도(Y-1) 값으로 재정의하고, 그 값이 없거나 0이면 0 반환 → 표시부에서 "자료 없음"으로. ①국가데이터 비교(prod-stat-content): 전년·평년 기준값이 0이면 %계산(÷0) 대신 "자료 없음" 표시+안내문("전년=바로 전 연도(Y-1) 기준. 값이 없으면 미공표 또는 결측치 자료일 수 있습니다"). ②평당표·지역막대·논벼 시군표는 기존처럼 0이면 '—'/행생략. 평년(_gAvgT)은 창 안 있는 값 평균 그대로. 과거 자료는 창 연도 다 표시. 계산 산식·저장/불러오기 무변경. 아래는 v190 — [v190·요청] 실측 10a당 수량(KOSIS 비교자료) 소수 3자리 → 이전처럼 소수 첫째자리에서 사사오입(정수). AWS Lambda 라이브 값이 소수로 들어와 「지역별 5년 10a당 생산량」표·「지역별 비교」막대가 오른쪽으로 넘치던 것을, 수집 시점(loadLiveT·loadLiveNb 도·시군)에서 Math.round로 정수화. 전년·평년·이력·막대 모두 정수. 참고자료 표시용만 정수화, 사용자 10a 계산 산식은 무변경. -->
+<!-- tonghab.html (v192) · 저장: 2026-12-30 02:31 KST · [v192·요청] 어디고식 화면 위 「📖 따라 하기」 코치 추가 — 실제 실측조사표 화면 위에서 각 입력 칸·버튼을 주황 테두리로 짚어 준다. 작물 선택은 직접 눌러야 넘어가고(그래야 아래 입력칸이 뜸), 그 뒤는 「다음」으로 읽으며 진행. 순서: 작물 선택 → 필지 주소 → ① 비율 → ② 가-나 측정 → ③ 재배형태 → ④ A·B포구 입력 → ⑤ AB포구 계산 → 10a당 생산량 → 저장. 연습은 값을 강제로 넣지 않는다. 진입: 왼쪽 아래 「📖 따라 하기」 버튼 + 처음 방문 시 1회 자동 안내(tenar_tonghab_tutor_seen). 본문 스크립트와 분리된 자체완결 블록만 추가. ※ 입력·계산·저장·전송 무변경. 아래는 v191 — [v191·요청] 전년 비교를 "바로 전 연도(Y-1)"로 고정(청취 v157과 동일 정책). 2027-01-01부터 조회 창이 2022~2026으로 넘어가는데, 2026년 값이 아직 없는 작물에서 v190까지는 전년이 2025 등 더 과거로 내려갔다(_gLastT=마지막 non-null). 이제 _gLastT를 창의 마지막 연도(Y-1) 값으로 재정의하고, 그 값이 없거나 0이면 0 반환 → 표시부에서 "자료 없음"으로. ①국가데이터 비교(prod-stat-content): 전년·평년 기준값이 0이면 %계산(÷0) 대신 "자료 없음" 표시+안내문("전년=바로 전 연도(Y-1) 기준. 값이 없으면 미공표 또는 결측치 자료일 수 있습니다"). ②평당표·지역막대·논벼 시군표는 기존처럼 0이면 '—'/행생략. 평년(_gAvgT)은 창 안 있는 값 평균 그대로. 과거 자료는 창 연도 다 표시. 계산 산식·저장/불러오기 무변경. 아래는 v190 — [v190·요청] 실측 10a당 수량(KOSIS 비교자료) 소수 3자리 → 이전처럼 소수 첫째자리에서 사사오입(정수). AWS Lambda 라이브 값이 소수로 들어와 「지역별 5년 10a당 생산량」표·「지역별 비교」막대가 오른쪽으로 넘치던 것을, 수집 시점(loadLiveT·loadLiveNb 도·시군)에서 Math.round로 정수화. 전년·평년·이력·막대 모두 정수. 참고자료 표시용만 정수화, 사용자 10a 계산 산식은 무변경. -->
 <!-- tonghab.html (v190) · 저장: 2026-12-21 01:15 KST · [v190·요청] 실측 10a당 수량(KOSIS 비교자료) 소수 3자리 → 이전처럼 소수 첫째자리에서 사사오입(정수). AWS Lambda 라이브 값이 소수로 들어와 「지역별 5년 10a당 생산량」표·「지역별 비교」막대가 오른쪽으로 넘치던 것을, 수집 시점(loadLiveT·loadLiveNb 도·시군)에서 Math.round로 정수화. 전년·평년·이력·막대 모두 정수. 참고자료 표시용만 정수화, 사용자 10a 계산 산식은 무변경. -->
 <!-- tonghab.html (v189) · 저장: 2026-12-20 KST · [v189·요청] JSON 내보내기(암호화) 때 암호 두 번 입력 확인 — 규칙 통과 후 「🔐 암호 확인」 재입력, 다르면 처음부터 다시. 오타 백업 방지. 가져오기 1회 유지. 암호 미저장·암호화방식 무변경. -->
 <!-- tonghab.html (v188) · 저장: 2026-12-20 00:32 KST · [v188·요청·보안] 기기 자동암호화 열쇠를 localStorage 평문 Base64에서 IndexedDB(__tenar_keyvault) 비추출 CryptoKey 금고로 전환. getDeviceKey만 교체(기존 열쇠값 그대로 import). 저장+자가검증 통과 시에만 localStorage 평문 삭제. 실패 시 기존 방식 유지(손실 0). 계산·저장/불러오기·공유JSON 무변경. -->
@@ -13472,6 +13472,182 @@ function rsBmGoYield(){
     if(b && b.classList.contains('open') && Math.abs(y - _lastY) > 4){ _rsBmClose(); }
     _lastY = y;
   }, {passive:true});
+})();
+</script>
+
+<!-- ============================================================
+     실측조사표 「📖 따라 하기」 — 어디고식 화면 위 코치
+     · 실제 조사표 화면을 그대로 쓴다. 각 입력 칸·버튼을 주황 테두리로 짚어 준다.
+     · 작물 선택은 직접 눌러야 넘어간다(그래야 아래 입력칸이 뜸). 그 뒤는 「다음」으로 읽으며 진행.
+     · 연습은 값을 강제로 넣지 않는다. 사용자가 직접 입력한 값은 그대로 둔다.
+     · 본문 스크립트와 분리된 자체완결 블록. 전역 DOM만 읽는다.
+     ============================================================ -->
+<style>
+  .tmt-card { position: fixed; z-index: 1600; left: 8px; right: 8px; top: calc(66px + env(safe-area-inset-top, 0px)); max-width: 460px; margin: 0 auto; background: #fff; border: 2px solid #1f5132; border-radius: 14px; padding: 9px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.3); font-family: inherit; }
+  .tmt-card.low { top: auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+  .tmt-top { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: #1f5132; }
+  .tmt-top button { border: 0; background: none; color: #888; font-size: 13px; padding: 6px 0 6px 12px; cursor: pointer; }
+  .tmt-bar { height: 4px; background: #e3e8e3; border-radius: 2px; overflow: hidden; margin: 3px 0 7px; }
+  .tmt-bar i { display: block; height: 100%; background: #1f5132; transition: width .2s; }
+  .tmt-t { font-size: 16px; color: #1a1a1a; display: block; }
+  .tmt-card p { margin: 3px 0 8px; font-size: 14px; line-height: 1.45; color: #333; }
+  .tmt-b { display: flex; justify-content: space-between; gap: 8px; }
+  .tmt-b .btn { border: 1px solid #cdd4cd; background: #f5f7f5; color: #333; border-radius: 9px; padding: 8px 12px; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .tmt-b .btn.primary { min-width: 96px; margin-left: auto; background: #1f5132; border-color: #1f5132; color: #fff; }
+  .tmt-ring { position: fixed; z-index: 1500; pointer-events: none; border: 4px solid #f08c00; border-radius: 13px; box-shadow: 0 0 0 4px rgba(255,255,255,.85); animation: tmtPulse 1.1s ease-in-out infinite alternate; }
+  @keyframes tmtPulse { from { opacity: 1; } to { opacity: .4; } }
+  @media (prefers-reduced-motion: reduce) { .tmt-ring { animation: none; } }
+  .tmt-modal-ov { position: fixed; inset: 0; z-index: 1690; background: rgba(0,0,0,.4); }
+  .tmt-modal { position: fixed; z-index: 1700; left: 12px; right: 12px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); max-width: 440px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 16px 16px 14px; box-shadow: 0 10px 40px rgba(0,0,0,.4); font-family: inherit; }
+  .tmt-modal h3 { margin: 0 0 8px; font-size: 18px; color: #1f5132; }
+  .tmt-modal p { margin: 4px 0; font-size: 14px; line-height: 1.5; color: #333; }
+  .tmt-modal ul { list-style: none; padding: 0; margin: 10px 0; }
+  .tmt-modal li { padding: 7px 0; border-bottom: 1px solid #eee; font-weight: 700; font-size: 14px; color: #222; }
+  .tmt-modal .muted { color: #888; font-size: 12.5px; }
+  .tmt-modal .row { display: flex; gap: 8px; margin-top: 12px; }
+  .tmt-modal .row .btn { flex: 1; border: 1px solid #cdd4cd; background: #f5f7f5; color: #333; border-radius: 11px; padding: 12px; font-size: 15px; font-weight: 800; cursor: pointer; font-family: inherit; }
+  .tmt-modal .row .btn.primary { background: #1f5132; border-color: #1f5132; color: #fff; }
+  #tmtStart { position: fixed; z-index: 1400; left: 10px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); background: #1f5132; color: #fff; border: 0; border-radius: 100px; padding: 9px 14px; font-size: 13px; font-weight: 800; box-shadow: 0 4px 14px rgba(0,0,0,.3); cursor: pointer; font-family: inherit; }
+  body.tmt-on #tmtStart { display: none; }
+</style>
+<script>
+(function () {
+  'use strict';
+  var SEEN_KEY = 'tenar_tonghab_tutor_seen';
+
+  function q(s) { return document.querySelector(s); }
+  function vis(e) { return (e && e.getClientRects().length) ? e : null; }
+  function card2() { var t = q('#tog1'); return t && t.closest ? vis(t.closest('.card')) : null; }
+  function card3() { var t = q('#ratioUsedBadge3'); return t && t.closest ? vis(t.closest('.card')) : null; }
+  function card4() { var t = q('#cultOpen'); return t && t.closest ? vis(t.closest('.card')) : null; }
+  function cropPicked() { return document.body.classList.contains('crop-picked'); }
+
+  /* sec=묶음(건너뛰기 단위) · at=표시할 곳 · ok=끝난 조건 · next=읽고 「다음」을 누르는 단계 */
+  var S = [
+    { id: 'crop', sec: '작물', t: '작물 선택', d: '조사할 작물을 고르세요. 고른 작물에 맞춰 아래 입력 칸이 바뀝니다. 작물을 눌러야 다음으로 넘어갑니다.',
+      at: function () { return vis(q('.crop-grid')); }, ok: cropPicked },
+
+    { id: 'addr', sec: '공통사항', t: '필지 주소 입력', d: '필지 주소를 적습니다. 오른쪽 📍 버튼으로 지도에서 위치를 지정하면 지도 핀과 연결됩니다.',
+      at: function () { return vis(q('#address')); }, next: true },
+
+    { id: 'ratio', sec: '포구 선정', t: '① 비율 설정', d: '포구를 선정할 비율입니다. 보통 기본값 그대로 둡니다.',
+      at: card2, next: true },
+    { id: 'gana', sec: '포구 선정', t: '② 가-나 측정', d: '가-나 길이를 재서 A·B 포구의 가로 기점을 잡습니다.',
+      at: card3, next: true },
+    { id: 'cult', sec: '포구 선정', t: '③ 재배형태 선택', d: '노지와 시설 중에 고릅니다. 기본값은 노지입니다.',
+      at: card4, next: true },
+    { id: 'ab', sec: '포구 선정', t: '④ A·B포구 입력', d: 'A포구부터 측정값을 넣습니다. 바로 아래에 B포구 입력 칸이 이어집니다.',
+      at: function () { return vis(q('.port-card.a-port')); }, next: true },
+    { id: 'calc', sec: '포구 선정', t: '⑤ AB포구 계산', d: '값을 다 넣은 뒤 「AB포구 계산하기」를 누르면 A·B 포구가 선정됩니다.',
+      at: function () { return vis(q('[onclick*="runFullCalculationAndScrollB"]')); }, next: true },
+
+    { id: 'prod', sec: '생산량', t: '10a당 생산량', d: '지역·품종을 고르고 조사 데이터를 넣으면 10a당 생산량이 나옵니다.',
+      at: function () { return vis(q('#prodZone')); }, next: true },
+
+    { id: 'save', sec: '저장', t: '저장 · 불러오기', d: '「저장/불러」로 조사를 저장합니다. 저장하면 지도 핀과 연결됩니다. 홈으로 나가도 자동 저장됩니다.',
+      at: function () { return vis(q('.sl-hdr-btn')); }, next: true, last: true }
+  ];
+
+  var on = false, i = 0, timer = null, seen = null, card, ring;
+
+  function build() {
+    document.body.classList.add('tmt-on');
+    card = document.createElement('div'); card.className = 'tmt-card'; card.setAttribute('role', 'status');
+    ring = document.createElement('div'); ring.className = 'tmt-ring'; ring.hidden = true;
+    document.body.appendChild(ring); document.body.appendChild(card);
+  }
+  function draw() {
+    var s = S[i];
+    card.innerHTML =
+      '<div class="tmt-top"><span>📖 ' + s.sec + ' · ' + (i + 1) + '/' + S.length + '</span><button type="button" data-tq>그만하기 ✕</button></div>' +
+      '<div class="tmt-bar"><i style="width:' + Math.round((i + 1) / S.length * 100) + '%"></i></div>' +
+      '<b class="tmt-t">' + s.t + '</b><p>' + s.d + '</p>' +
+      '<div class="tmt-b"><button type="button" class="btn" data-tk>' + (s.last ? '' : '「' + s.sec + '」 건너뛰기') + '</button>' +
+      (s.next ? '<button type="button" class="btn primary" data-tn>' + (s.last ? '끝내기' : '다음 ›') + '</button>' : '') + '</div>';
+    card.querySelector('[data-tq]').addEventListener('click', function () { finish(false); });
+    var k = card.querySelector('[data-tk]'); k.hidden = !!s.last;
+    k.addEventListener('click', function () { var n = i; while (n < S.length && S[n].sec === s.sec) n++; go(n); });
+    var n = card.querySelector('[data-tn]'); if (n) n.addEventListener('click', function () { go(i + 1); });
+  }
+  function go(n) {
+    if (n >= S.length) { finish(true); return; }
+    i = n; seen = null;
+    draw(); tick();
+  }
+  function tick() {
+    if (!on) return;
+    var s = S[i];
+    if (s.ok && s.ok()) { go(i + 1); return; }
+    var e = s.at ? s.at() : null;
+    if (e && e !== seen) { seen = e; try { e.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {} }
+    ring.hidden = !e;
+    var low = false;
+    if (e) {
+      var r = e.getBoundingClientRect(), p = 5;
+      ring.style.left = (r.left - p) + 'px'; ring.style.top = (r.top - p) + 'px';
+      ring.style.width = (r.width + 2 * p) + 'px'; ring.style.height = (r.height + 2 * p) + 'px';
+      low = (r.top + r.bottom) / 2 < innerHeight / 2;   /* 짚는 곳이 위쪽이면 안내는 아래로 */
+    }
+    card.classList.toggle('low', low);
+  }
+
+  function modal(html) {
+    var ov = document.createElement('div'); ov.className = 'tmt-modal-ov';
+    var m = document.createElement('div'); m.className = 'tmt-modal'; m.innerHTML = html;
+    document.body.appendChild(ov); document.body.appendChild(m);
+    function close() { try { ov.remove(); } catch (e) {} try { m.remove(); } catch (e) {} }
+    ov.addEventListener('click', close);
+    return { el: m, close: close };
+  }
+
+  function finish(all) {
+    on = false; clearInterval(timer);
+    document.body.classList.remove('tmt-on');
+    try { card.remove(); } catch (e) {} try { ring.remove(); } catch (e) {}
+    try { localStorage.setItem(SEEN_KEY, '1'); } catch (e) {}
+    if (!all) return;
+    var d = modal(
+      '<h3>📖 따라 하기를 마쳤습니다</h3>' +
+      '<p>이제 실제 조사를 입력하세요.</p>' +
+      '<p class="muted" style="margin-top:8px;line-height:1.5;">입력은 자동 저장됩니다. 「저장/불러」로 이름을 붙여 따로 저장할 수 있습니다. 홈의 「통합 백업」으로 파일도 남겨 두세요.</p>' +
+      '<p class="muted">따라 하기는 왼쪽 아래 「📖 따라 하기」 버튼으로 다시 볼 수 있습니다.</p>' +
+      '<div class="row"><button type="button" class="btn" data-again>처음부터 다시</button><button type="button" class="btn primary" data-end>시작하기</button></div>');
+    d.el.querySelector('[data-again]').addEventListener('click', function () { d.close(); start(); });
+    d.el.querySelector('[data-end]').addEventListener('click', d.close);
+  }
+  function start() {
+    if (on) return;
+    on = true; build();
+    go(0); timer = setInterval(tick, 200);
+  }
+  function offer() {
+    var d = modal(
+      '<h3>📖 따라 하기</h3>' +
+      '<p>실측조사표를 차례로 짚어 가며 연습합니다.</p>' +
+      '<ul><li>🌱 작물 선택</li><li>📍 필지 주소 · 비율 · 가-나 측정</li><li>🔢 A·B포구 입력 → AB포구 계산</li><li>📊 10a당 생산량</li><li>💾 저장</li></ul>' +
+      '<p class="muted">연습은 값을 강제로 넣지 않습니다. 작물만 직접 고르고, 나머지는 「다음」으로 읽으며 넘어갑니다.</p>' +
+      '<div class="row"><button type="button" class="btn" data-later>나중에</button><button type="button" class="btn primary" data-go>따라 하기 시작</button></div>');
+    d.el.querySelector('[data-go]').addEventListener('click', function () { d.close(); start(); });
+    d.el.querySelector('[data-later]').addEventListener('click', function () { try { localStorage.setItem(SEEN_KEY, '1'); } catch (e) {} d.close(); });
+  }
+
+  window.TenarTonghabTutor = { offer: offer, start: start, active: function () { return on; } };
+
+  /* 왼쪽 아래 상시 진입 버튼 */
+  var btn = document.createElement('button');
+  btn.id = 'tmtStart'; btn.type = 'button'; btn.textContent = '📖 따라 하기';
+  btn.addEventListener('click', offer);
+  document.body.appendChild(btn);
+
+  /* 처음 방문이면 한 번만 저절로 권한다 */
+  function maybeOffer() {
+    var s = null; try { s = localStorage.getItem(SEEN_KEY); } catch (e) {}
+    if (s) return;
+    if (!q('.crop-grid')) { setTimeout(maybeOffer, 800); return; }
+    setTimeout(function () { if (!on) offer(); }, 1100);
+  }
+  if (document.readyState === 'complete') maybeOffer();
+  else window.addEventListener('load', maybeOffer);
 })();
 </script>
 </body>
