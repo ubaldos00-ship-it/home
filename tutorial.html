@@ -1,209 +1,198 @@
-<!-- tutorial.html (v1) · 저장: 2026-12-29 17:03 KST · [v1·요청] 처음 사용자·필요 사용자를 위한 따라하기 튜터리얼 신규 페이지. 전체 도구(실측조사·청취조사·지도·KOSIS 생산량 조회·논벼 이삭수 계산기·사진 지도·통합 백업/복원)를 도구별 접기 카드로 안내. 각 카드: 무엇을 하나 1줄 + 따라하기 단계 + 팁 + 「도구 열기」 버튼. 운영매뉴얼(manual.html)은 참고용으로 하단 연결. 각 도구 파일 무수정, 신규 1개. 홈(index.html)에 바로가기 추가. -->
+<!-- tutorial.html (v2) · 저장: 2026-12-29 21:01 KST · [v2·요청] 접기 안내 → 단계별 진행형 튜토리얼로 전면 교체. 화면을 한 번에 하나씩, 다음/이전 버튼·진행바·도구별 챕터 칩. 각 단계마다 모양 미리보기(모의 화면) 표시. 전체 도구(실측조사·청취조사·지도·KOSIS 생산량 조회·논벼 이삭수 계산기·사진 지도·통합 백업/복원). 「도구 열기」로 실제 실행. 도구 파일 무수정, tutorial.html 단일 교체. -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>텐아르 · 처음 사용 튜터리얼</title>
+<title>텐아르 · 처음 사용 튜토리얼</title>
 <style>
-  :root{ --bg:#0f1512; --card:#172220; --line:#28403a; --txt:#e8f0ec; --hint:#8aa39a; --grn:#2e7d52; --grn2:#1f5132; --gold:#e6b955; --blue:#2563eb; }
+  :root{ --bg:#0f1512; --card:#172220; --line:#28403a; --txt:#e8f0ec; --hint:#8aa39a; --grn:#2e7d52; --grn2:#1f5132; --gold:#e6b955; --scr:#0d1512; }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  body{ margin:0; background:var(--bg); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; font-size:15px; line-height:1.6; padding-bottom:48px; }
+  body{ margin:0; background:var(--bg); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; font-size:15px; line-height:1.55; }
   header{ background:var(--grn2); padding:14px 16px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:10; }
   header .ttl{ font-size:17px; font-weight:800; }
   header a.home{ margin-left:auto; color:#cfe8da; text-decoration:none; font-size:13px; font-weight:700; border:1px solid #3c6b53; padding:5px 10px; border-radius:9px; }
-  .wrap{ max-width:720px; margin:0 auto; padding:14px; }
-  .intro{ color:var(--hint); font-size:13px; margin:2px 2px 14px; line-height:1.6; }
-  .quick{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:16px; }
-  .quick h2{ margin:0 0 8px; font-size:15px; font-weight:800; }
-  .quick ol{ margin:6px 0 0; padding-left:20px; }
-  .quick li{ margin:3px 0; }
-  .quick .flow{ color:var(--gold); font-weight:700; }
-  details.tool{ background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:12px; overflow:hidden; }
-  details.tool>summary{ list-style:none; cursor:pointer; padding:14px; display:flex; align-items:center; gap:11px; }
-  details.tool>summary::-webkit-details-marker{ display:none; }
-  .t-emoji{ font-size:22px; flex:0 0 auto; width:26px; text-align:center; }
-  .t-head{ flex:1 1 auto; min-width:0; }
-  .t-name{ font-weight:800; font-size:15px; }
-  .t-what{ color:var(--hint); font-size:12px; margin-top:1px; }
-  .t-chev{ color:var(--hint); font-size:13px; flex:0 0 auto; transition:transform .15s; }
-  details.tool[open] .t-chev{ transform:rotate(90deg); }
-  .t-body{ padding:0 14px 14px; border-top:1px solid var(--line); }
-  .t-body h3{ font-size:13px; color:var(--gold); margin:12px 0 5px; font-weight:800; }
-  .t-body ol{ margin:0; padding-left:20px; }
-  .t-body ol li{ margin:4px 0; }
-  .t-body .tip{ background:#0d1512; border:1px solid var(--line); border-radius:10px; padding:9px 11px; font-size:12.5px; color:#cfe0d8; margin-top:10px; }
-  .t-body .tip b{ color:var(--gold); }
-  a.open{ display:inline-block; margin-top:13px; padding:10px 14px; border-radius:11px; background:var(--grn); color:#fff; font-size:14px; font-weight:800; text-decoration:none; }
-  .foot{ color:var(--hint); font-size:12.5px; margin-top:18px; line-height:1.7; text-align:center; }
+  .wrap{ max-width:560px; margin:0 auto; padding:14px; }
+
+  .chips{ display:flex; gap:7px; overflow-x:auto; padding:2px 2px 10px; -webkit-overflow-scrolling:touch; }
+  .chip{ flex:0 0 auto; font-size:12.5px; font-weight:700; padding:6px 11px; border-radius:999px; border:1px solid var(--line); background:var(--card); color:var(--hint); white-space:nowrap; cursor:pointer; }
+  .chip.on{ background:var(--grn2); border-color:var(--grn); color:#eafff2; }
+  .chip .done{ color:var(--gold); }
+
+  .bar{ height:6px; background:#20302b; border-radius:999px; overflow:hidden; margin:4px 2px 6px; }
+  .bar > i{ display:block; height:100%; width:0; background:linear-gradient(90deg,var(--grn),var(--gold)); transition:width .25s; }
+  .meta{ display:flex; justify-content:space-between; font-size:12px; color:var(--hint); margin:0 2px 12px; }
+  .meta b{ color:var(--txt); }
+
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  .badge{ display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:800; color:#cfe0d8; background:var(--scr); border:1px solid var(--line); border-radius:999px; padding:5px 11px; }
+  .badge .em{ font-size:15px; }
+
+  /* 모의 화면 */
+  .screen{ margin:13px 0; background:var(--scr); border:1px solid var(--line); border-radius:13px; padding:13px; min-height:132px; }
+  .m-top{ font-size:11px; color:var(--hint); margin-bottom:9px; display:flex; align-items:center; gap:6px; }
+  .m-top::before{ content:""; width:8px; height:8px; border-radius:50%; background:#3a5; display:inline-block; }
+  .m-row{ display:flex; align-items:center; gap:8px; margin:7px 0; }
+  .m-lab{ font-size:12px; color:var(--hint); flex:0 0 76px; }
+  .m-box{ flex:1; background:#13201b; border:1px solid var(--line); border-radius:8px; padding:7px 9px; font-size:13px; color:var(--txt); min-height:32px; }
+  .m-box.hi{ border-color:var(--gold); box-shadow:0 0 0 2px rgba(230,185,85,.25); }
+  .m-box.val{ color:#eafff2; font-weight:700; }
+  .m-btn{ display:inline-block; background:var(--grn); color:#fff; font-size:12.5px; font-weight:800; border-radius:8px; padding:7px 12px; }
+  .m-btn.ghost{ background:transparent; border:1px solid var(--line); color:var(--txt); }
+  .m-btn.hi{ box-shadow:0 0 0 2px rgba(230,185,85,.35); }
+  .m-tile{ text-align:center; padding:10px; }
+  .m-tile .n{ font-size:30px; font-weight:800; color:var(--gold); line-height:1.1; }
+  .m-tile .u{ font-size:12px; color:var(--hint); }
+  .m-map{ position:relative; height:92px; background:linear-gradient(135deg,#17352a,#122a22); border:1px solid var(--line); border-radius:9px; overflow:hidden; }
+  .m-map .pin{ position:absolute; font-size:20px; }
+  .m-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .m-th{ aspect-ratio:1; background:#17352a; border:1px solid var(--line); border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .m-chk{ display:flex; align-items:center; gap:8px; margin:5px 0; font-size:13px; }
+  .m-chk i{ width:17px; height:17px; border-radius:5px; background:var(--grn); display:inline-block; flex:0 0 auto; position:relative; }
+  .m-chk i::after{ content:"✓"; color:#fff; font-size:12px; position:absolute; left:3px; top:-1px; }
+  .m-chk.off i{ background:transparent; border:1px solid var(--line); }
+  .m-chk.off i::after{ content:""; }
+
+  .step-title{ font-size:16px; font-weight:800; margin:2px 0 5px; }
+  .step-desc{ font-size:14px; color:#d6e3dc; }
+  .step-desc b{ color:var(--gold); }
+
+  .ctrls{ display:flex; gap:9px; margin-top:16px; }
+  .ctrls button{ flex:1; padding:12px; border-radius:12px; font-size:14px; font-weight:800; border:1px solid var(--line); background:var(--scr); color:var(--txt); }
+  .ctrls button.prim{ background:var(--grn); border-color:var(--grn); color:#fff; }
+  .ctrls button:disabled{ opacity:.4; }
+  .openbar{ margin-top:11px; text-align:center; }
+  .openbar a{ color:#8fd3ad; font-size:13px; font-weight:800; text-decoration:none; border:1px solid #2f5a45; border-radius:10px; padding:8px 14px; display:inline-block; }
+  .foot{ color:var(--hint); font-size:12px; margin:16px 2px 30px; text-align:center; }
   .foot a{ color:#8fd3ad; font-weight:700; text-decoration:none; }
 </style>
 </head>
 <body>
 <header>
-  <span class="ttl">📚 처음 사용 튜터리얼</span>
+  <span class="ttl">📚 처음 사용 튜토리얼</span>
   <a class="home" href="./index.html">홈</a>
 </header>
 <div class="wrap">
+  <div class="chips" id="chips"></div>
+  <div class="bar"><i id="barFill"></i></div>
+  <div class="meta"><span id="mToolStep"></span><span id="mAll"></span></div>
 
-  <p class="intro">텐아르를 처음 쓰거나 다시 익힐 때 보세요. 도구를 눌러 펼치면 따라하기 단계가 나옵니다. 각 단계 끝의 「도구 열기」로 바로 실행할 수 있습니다.</p>
-
-  <div class="quick">
-    <h2>⚡ 3분 요약</h2>
-    <ol>
-      <li><b>실측조사</b>: <span class="flow">작물 선택 → 포구 면적·무게 입력 → 10a당 생산량 자동 산출</span></li>
-      <li><b>청취조사</b>: <span class="flow">작물·재배면적 입력 → 단수·조사자료 입력 → 생산량 산출</span></li>
-      <li><b>지도</b>: <span class="flow">주소·현위치로 이동 → 핀 저장 → 실측·청취 조사표와 연동</span></li>
-      <li>끝나면 각 도구에서 <b>저장</b>하고, 가끔 <b>통합 백업</b>으로 한 번에 보관하세요.</li>
-    </ol>
+  <div class="card">
+    <span class="badge" id="badge"></span>
+    <div class="screen" id="screen"></div>
+    <div class="step-title" id="stepTitle"></div>
+    <div class="step-desc" id="stepDesc"></div>
+    <div class="ctrls">
+      <button id="btnPrev" onclick="go(-1)">‹ 이전</button>
+      <button id="btnNext" class="prim" onclick="go(1)">다음 ›</button>
+    </div>
+    <div class="openbar"><a id="openLink" href="#" target="_blank" rel="noopener">이 도구 직접 열기 ›</a></div>
   </div>
 
-  <!-- 실측조사 -->
-  <details class="tool">
-    <summary>
-      <span class="t-emoji">🎯</span>
-      <span class="t-head"><div class="t-name">실측조사 (실측계산기)</div><div class="t-what">현장에서 직접 재서 10a당 생산량을 계산</div></span>
-      <span class="t-chev">›</span>
-    </summary>
-    <div class="t-body">
-      <h3>따라하기</h3>
-      <ol>
-        <li><b>① 공통사항</b>: 작물을 고르고 주소·포구 번호를 입력합니다.</li>
-        <li><b>② AB포구</b>: A포구·B포구의 면적과 무게를 각각 입력합니다.</li>
-        <li><b>③ 계통추출</b>: 포기 수를 세어 입력하면 추출 값이 계산됩니다.</li>
-        <li><b>④ 실측생산량</b>: 10a당 생산량이 자동으로 나옵니다.</li>
-        <li>화면 아래 <b>저장</b>으로 보관합니다. 다음에 <b>불러오기</b>로 다시 엽니다.</li>
-      </ol>
-      <div class="tip"><b>팁</b> · 입력하는 동안 자동 임시저장됩니다. 지도에서 넘어오면 주소·연락처가 자동으로 채워집니다.</div>
-      <a class="open" href="https://ubaldos00-ship-it.github.io/home/tonghab.html" target="_blank" rel="noopener">도구 열기 ›</a>
-    </div>
-  </details>
-
-  <!-- 청취조사 -->
-  <details class="tool">
-    <summary>
-      <span class="t-emoji">🎙️</span>
-      <span class="t-head"><div class="t-name">청취조사 (청취계산기)</div><div class="t-what">농가에게 물어본 값으로 생산량을 계산</div></span>
-      <span class="t-chev">›</span>
-    </summary>
-    <div class="t-body">
-      <h3>따라하기</h3>
-      <ol>
-        <li><b>① 공통사항</b>: 작물과 재배면적을 입력합니다.</li>
-        <li><b>② 단수</b>: 단당 생산량을 입력합니다.</li>
-        <li><b>③ 조사자료A</b>: 「행 추가」로 줄을 늘리며 값을 적습니다.</li>
-        <li><b>④ 조사자료H</b>: 같은 방식으로 행을 추가해 입력합니다.</li>
-        <li>끝나면 <b>저장</b>합니다. 고추·참깨·과수도 여기서 계산합니다.</li>
-      </ol>
-      <div class="tip"><b>팁</b> · 위쪽 「지역별 참고 그래프」로 내 값이 평년과 맞는지 바로 비교할 수 있습니다.</div>
-      <a class="open" href="https://ubaldos00-ship-it.github.io/home/chungchi.html" target="_blank" rel="noopener">도구 열기 ›</a>
-    </div>
-  </details>
-
-  <!-- 지도 -->
-  <details class="tool">
-    <summary>
-      <span class="t-emoji">🗺️</span>
-      <span class="t-head"><div class="t-name">지도</div><div class="t-what">위치 찾기·핀 저장·조사표 연동·재배면적</div></span>
-      <span class="t-chev">›</span>
-    </summary>
-    <div class="t-body">
-      <h3>따라하기</h3>
-      <ol>
-        <li>주소를 검색하거나 <b>현위치</b> 버튼으로 지도를 이동합니다.</li>
-        <li>조사할 곳을 길게 눌러 <b>핀</b>을 만들고 즐겨찾기로 저장합니다.</li>
-        <li>핀에서 <b>실측·청취 조사표 연동</b>을 누르면 주소·연락처가 조사표로 넘어갑니다.</li>
-        <li><b>재배면적(조사구)</b> 도구로 밭 경계를 그려 면적을 잽니다.</li>
-        <li>답례품 대상은 지도 자료에서 자동으로 묶여 정리됩니다.</li>
-      </ol>
-      <div class="tip"><b>팁</b> · 땅 경계·지번은 지적 레이어로 확인합니다. 조사구와 핀은 기기에 암호화되어 보관됩니다.</div>
-      <a class="open" href="https://ubaldos00-ship-it.github.io/home/map_libre.html" target="_blank" rel="noopener">도구 열기 ›</a>
-    </div>
-  </details>
-
-  <!-- KOSIS 생산량 조회 -->
-  <details class="tool">
-    <summary>
-      <span class="t-emoji">📈</span>
-      <span class="t-head"><div class="t-name">KOSIS 생산량 조회</div><div class="t-what">작물·지역·연도별 공식 생산량 비교</div></span>
-      <span class="t-chev">›</span>
-    </summary>
-    <div class="t-body">
-      <h3>따라하기</h3>
-      <ol>
-        <li><b>작물</b>을 고릅니다.</li>
-        <li><b>지역</b>을 고릅니다.</li>
-        <li><b>연도별 그래프·표</b>로 10a당 생산량을 비교합니다.</li>
-      </ol>
-      <div class="tip"><b>팁</b> · 보고서에 넣을 생산량은 여기 KOSIS 값으로 맞춥니다. 전년·평년과 내 조사값을 나란히 봅니다.</div>
-      <a class="open" href="https://ubaldos00-ship-it.github.io/home/kosis_graph.html" target="_blank" rel="noopener">도구 열기 ›</a>
-    </div>
-  </details>
-
-  <!-- 논벼 이삭수 계산기 -->
-  <details class="tool">
-    <summary>
-      <span class="t-emoji">🌾</span>
-      <span class="t-head"><div class="t-name">논벼 이삭 수 계산기</div><div class="t-what">이삭 수로 논벼 생산량을 가늠</div></span>
-      <span class="t-chev">›</span>
-    </summary>
-    <div class="t-body">
-      <h3>따라하기</h3>
-      <ol>
-        <li>표본의 <b>이삭 수</b>를 세어 입력합니다.</li>
-        <li>필요한 값을 채우면 단수·생산량이 계산됩니다.</li>
-        <li><b>저장</b>으로 보관하고 <b>불러오기</b>로 다시 엽니다.</li>
-      </ol>
-      <div class="tip"><b>팁</b> · 실측조사와 함께 쓰면 논벼 값을 교차 확인할 수 있습니다.</div>
-      <a class="open" href="https://ubaldos00-ship-it.github.io/home/jusu.html" target="_blank" rel="noopener">도구 열기 ›</a>
-    </div>
-  </details>
-
-  <!-- 사진 지도 -->
-  <details class="tool">
-    <summary>
-      <span class="t-emoji">📷</span>
-      <span class="t-head"><div class="t-name">사진 지도</div><div class="t-what">현장 사진을 위치와 함께 모아 보기</div></span>
-      <span class="t-chev">›</span>
-    </summary>
-    <div class="t-body">
-      <h3>따라하기</h3>
-      <ol>
-        <li><b>사진 등록</b>으로 현장 사진을 올립니다.</li>
-        <li>작물·메모를 적습니다. 위치는 사진에서 자동으로 읽습니다.</li>
-        <li>지도에서 <b>썸네일</b>로, 아래 <b>갤러리</b>로 모아 봅니다.</li>
-      </ol>
-      <div class="tip"><b>팁</b> · 사진은 기기 안(사진방)에 저장됩니다. 통합 백업에서 정보만 또는 원본까지 보관할 수 있습니다.</div>
-      <a class="open" href="https://ubaldos00-ship-it.github.io/home/photo_map.html" target="_blank" rel="noopener">도구 열기 ›</a>
-    </div>
-  </details>
-
-  <!-- 통합 백업 -->
-  <details class="tool">
-    <summary>
-      <span class="t-emoji">📦</span>
-      <span class="t-head"><div class="t-name">통합 백업 / 복원</div><div class="t-what">여러 도구 자료를 한 파일로 보관·되돌리기</div></span>
-      <span class="t-chev">›</span>
-    </summary>
-    <div class="t-body">
-      <h3>백업하기</h3>
-      <ol>
-        <li>담을 <b>카테고리</b>를 고릅니다(실측·청취·지도·이삭계산기·사진).</li>
-        <li><b>비밀번호</b>를 정합니다. 다른 기기에서 복원할 때 씁니다.</li>
-        <li><b>내보내기</b>로 파일 1개(.json)를 저장합니다.</li>
-      </ol>
-      <h3>복원하기</h3>
-      <ol>
-        <li>백업 파일을 고르고 <b>비밀번호</b>를 넣어 <b>파일 읽기</b>를 누릅니다.</li>
-        <li><b>덮어쓰기</b> 또는 <b>병합</b>을 고른 뒤 <b>복원</b>합니다.</li>
-      </ol>
-      <div class="tip"><b>주의</b> · 비밀번호를 잊으면 백업 파일을 되돌릴 수 없습니다. 안전하게 보관하세요. 사진은 기본 「정보만」이고, 「원본 이미지까지 포함」을 켜면 사진 원본까지 담깁니다.</div>
-      <a class="open" href="https://ubaldos00-ship-it.github.io/home/backup.html" target="_blank" rel="noopener">도구 열기 ›</a>
-    </div>
-  </details>
-
-  <p class="foot">더 자세한 설명이 필요하면 <a href="manual.html" target="_blank" rel="noopener">📖 운영매뉴얼</a>을 보세요.</p>
-
+  <p class="foot">더 자세한 설명은 <a href="manual.html" target="_blank" rel="noopener">📖 운영매뉴얼</a>을 보세요.</p>
 </div>
+
+<script>
+(function(){
+'use strict';
+var BASE='https://ubaldos00-ship-it.github.io/home/';
+var TOOLS=[
+  {id:'tonghab', name:'실측조사', emoji:'🎯', url:BASE+'tonghab.html'},
+  {id:'chungchi',name:'청취조사', emoji:'🎙️', url:BASE+'chungchi.html'},
+  {id:'map',     name:'지도',     emoji:'🗺️', url:BASE+'map_libre.html'},
+  {id:'kosis',   name:'생산량조회',emoji:'📈', url:BASE+'kosis_graph.html'},
+  {id:'jusu',    name:'이삭수',    emoji:'🌾', url:BASE+'jusu.html'},
+  {id:'photo',   name:'사진지도',  emoji:'📷', url:BASE+'photo_map.html'},
+  {id:'backup',  name:'통합백업',  emoji:'📦', url:BASE+'backup.html'}
+];
+
+/* 모의 화면 빌더 */
+function mk(type,d){ d=d||{};
+  if(type==='select') return '<div class="m-top">'+d.top+'</div><div class="m-row"><span class="m-lab">'+d.lab+'</span><span class="m-box hi val">'+d.val+' ▾</span></div>';
+  if(type==='fields'){ var h='<div class="m-top">'+d.top+'</div>'; (d.rows||[]).forEach(function(r){ h+='<div class="m-row"><span class="m-lab">'+r[0]+'</span><span class="m-box '+(r[2]?'hi val':(r[1]?'val':''))+'">'+(r[1]||'')+'</span></div>'; }); return h; }
+  if(type==='result') return '<div class="m-top">'+d.top+'</div><div class="m-tile"><div class="n">'+d.n+'</div><div class="u">'+d.u+'</div></div>';
+  if(type==='list'){ var h='<div class="m-top">'+d.top+'</div>'; (d.rows||[]).forEach(function(r){ h+='<div class="m-row"><span class="m-box val">'+r+'</span></div>'; }); h+='<div class="m-row"><span class="m-btn ghost hi">＋ 행 추가</span></div>'; return h; }
+  if(type==='map') return '<div class="m-top">'+d.top+'</div><div class="m-map"><span class="pin" style="left:'+(d.px||44)+'%;top:'+(d.py||38)+'%">📍</span></div>'+(d.btn?'<div class="m-row" style="margin-top:9px"><span class="m-btn hi">'+d.btn+'</span></div>':'');
+  if(type==='photo'){ var h='<div class="m-top">'+d.top+'</div><div class="m-grid">'; for(var i=0;i<6;i++) h+='<div class="m-th">'+(d.icons&&d.icons[i]||'🖼️')+'</div>'; h+='</div>'; return h; }
+  if(type==='cats'){ var h='<div class="m-top">'+d.top+'</div>'; (d.rows||[]).forEach(function(r){ h+='<div class="m-chk '+(r[1]?'':'off')+'"><i></i>'+r[0]+'</div>'; }); return h; }
+  if(type==='btn') return '<div class="m-top">'+d.top+'</div><div class="m-row" style="justify-content:center;margin-top:18px"><span class="m-btn hi" style="padding:10px 20px">'+d.label+'</span></div>';
+  return '';
+}
+
+/* 단계 정의 */
+var STEPS=[
+  /* 실측조사 */
+  {t:'tonghab', title:'① 공통사항 — 작물 선택', desc:'먼저 조사할 <b>작물</b>을 고릅니다.', m:['select',{top:'실측조사 · ① 공통사항',lab:'작물',val:'논벼'}]},
+  {t:'tonghab', title:'① 공통사항 — 주소·포구 번호', desc:'<b>주소</b>와 <b>포구 번호</b>를 입력합니다. 지도에서 넘어오면 자동으로 채워집니다.', m:['fields',{top:'실측조사 · ① 공통사항',rows:[['주소','○○군 ○○리',false],['포구 번호','1',true]]}]},
+  {t:'tonghab', title:'② AB포구 — 면적·무게', desc:'A포구·B포구의 <b>면적</b>과 <b>무게</b>를 각각 입력합니다.', m:['fields',{top:'실측조사 · ② AB포구',rows:[['A 면적','3.0 m²',false],['A 무게','1,560 g',false],['B 면적','3.0 m²',false],['B 무게','1,610 g',true]]}]},
+  {t:'tonghab', title:'③ 계통추출 — 포기 수', desc:'센 <b>포기 수</b>를 입력하면 추출 값이 계산됩니다.', m:['fields',{top:'실측조사 · ③ 계통추출',rows:[['포기 수','22',true],['추출 값','자동 계산',false]]}]},
+  {t:'tonghab', title:'④ 실측생산량 — 결과', desc:'<b>10a당 생산량</b>이 자동으로 나옵니다.', m:['result',{top:'실측조사 · ④ 실측생산량',n:'530',u:'kg / 10a'}]},
+  {t:'tonghab', title:'저장하기', desc:'아래 <b>저장</b>으로 보관합니다. 다음에 <b>불러오기</b>로 다시 엽니다.', m:['btn',{top:'실측조사',label:'💾 저장'}]},
+  /* 청취조사 */
+  {t:'chungchi', title:'① 공통사항 — 작물·재배면적', desc:'<b>작물</b>과 <b>재배면적</b>을 입력합니다.', m:['fields',{top:'청취조사 · ① 공통사항',rows:[['작물','고추',false],['재배면적','1,000 m²',true]]}]},
+  {t:'chungchi', title:'② 단수', desc:'<b>단당 생산량</b>을 입력합니다.', m:['fields',{top:'청취조사 · ② 단수',rows:[['단수','320 kg',true]]}]},
+  {t:'chungchi', title:'③ 조사자료A — 행 추가', desc:'<b>행 추가</b>로 줄을 늘리며 값을 적습니다.', m:['list',{top:'청취조사 · ③ 조사자료A',rows:['농가1 · 310','농가2 · 330']}]},
+  {t:'chungchi', title:'④ 조사자료H — 행 추가', desc:'같은 방식으로 <b>행을 추가</b>해 입력합니다.', m:['list',{top:'청취조사 · ④ 조사자료H',rows:['항목1 · 값','항목2 · 값']}]},
+  {t:'chungchi', title:'저장·참고 그래프', desc:'끝나면 <b>저장</b>합니다. 위쪽 <b>지역별 참고 그래프</b>로 평년과 비교합니다. 고추·참깨·과수도 여기서 계산합니다.', m:['btn',{top:'청취조사',label:'💾 저장'}]},
+  /* 지도 */
+  {t:'map', title:'위치 찾기', desc:'주소를 검색하거나 <b>현위치</b> 버튼으로 지도를 이동합니다.', m:['map',{top:'지도 · 위치',btn:'📍 현위치',px:46,py:40}]},
+  {t:'map', title:'핀 저장', desc:'조사할 곳을 길게 눌러 <b>핀</b>을 만들고 즐겨찾기로 저장합니다.', m:['map',{top:'지도 · 핀',btn:'⭐ 즐겨찾기 저장',px:52,py:34}]},
+  {t:'map', title:'조사표 연동', desc:'핀에서 <b>실측·청취 조사표 연동</b>을 누르면 주소·연락처가 조사표로 넘어갑니다.', m:['map',{top:'지도 · 연동',btn:'🔗 조사표 연동',px:52,py:34}]},
+  {t:'map', title:'재배면적 그리기', desc:'<b>재배면적(조사구)</b> 도구로 밭 경계를 그려 면적을 잽니다. 답례품 대상은 지도 자료에서 자동으로 묶입니다.', m:['map',{top:'지도 · 재배면적',btn:'✏️ 경계 그리기',px:40,py:44}]},
+  /* KOSIS */
+  {t:'kosis', title:'작물 선택', desc:'조회할 <b>작물</b>을 고릅니다.', m:['select',{top:'KOSIS 생산량 조회',lab:'작물',val:'논벼'}]},
+  {t:'kosis', title:'지역 선택', desc:'<b>지역</b>을 고릅니다.', m:['select',{top:'KOSIS 생산량 조회',lab:'지역',val:'경상북도'}]},
+  {t:'kosis', title:'연도별 비교', desc:'<b>그래프·표</b>로 10a당 생산량을 전년·평년과 비교합니다. 보고서 생산량은 이 값으로 맞춥니다.', m:['result',{top:'KOSIS · 10a당',n:'512',u:'kg / 10a (전년 505)'}]},
+  /* 이삭수 */
+  {t:'jusu', title:'이삭 수 입력', desc:'표본의 <b>이삭 수</b>를 세어 입력합니다.', m:['fields',{top:'논벼 이삭 수 계산기',rows:[['이삭 수','18',true],['표본 포기','4',false]]}]},
+  {t:'jusu', title:'결과 확인', desc:'필요한 값을 채우면 <b>단수·생산량</b>이 계산됩니다.', m:['result',{top:'이삭 수 계산기',n:'525',u:'kg / 10a (추정)'}]},
+  {t:'jusu', title:'저장하기', desc:'<b>저장</b>으로 보관하고 <b>불러오기</b>로 다시 엽니다. 실측조사와 교차 확인하세요.', m:['btn',{top:'이삭 수 계산기',label:'💾 저장'}]},
+  /* 사진지도 */
+  {t:'photo', title:'사진 등록', desc:'<b>사진 등록</b>으로 현장 사진을 올립니다.', m:['btn',{top:'사진 지도',label:'📷 사진 등록'}]},
+  {t:'photo', title:'작물·메모', desc:'<b>작물·메모</b>를 적습니다. 위치는 사진에서 자동으로 읽습니다.', m:['fields',{top:'사진 지도 · 정보',rows:[['작물','논벼',false],['메모','북쪽 필지',true],['위치','자동(EXIF)',false]]}]},
+  {t:'photo', title:'지도·갤러리', desc:'지도에서 <b>썸네일</b>로, 아래 <b>갤러리</b>로 모아 봅니다.', m:['photo',{top:'사진 지도 · 갤러리',icons:['🌾','🌶️','🍎','🌾','🥬','🫘']}]},
+  /* 통합백업 */
+  {t:'backup', title:'카테고리 선택', desc:'담을 <b>카테고리</b>를 고릅니다.', m:['cats',{top:'통합 백업 · 선택',rows:[['실측조사',1],['청취조사',1],['지도',1],['이삭계산기',1],['사진(정보만)',0]]}]},
+  {t:'backup', title:'비밀번호 정하기', desc:'<b>비밀번호</b>를 정합니다. 다른 기기에서 복원할 때 씁니다. 잊으면 되돌릴 수 없으니 잘 보관하세요.', m:['fields',{top:'통합 백업 · 비밀번호',rows:[['비밀번호','••••••',true],['확인','••••••',false]]}]},
+  {t:'backup', title:'내보내기', desc:'<b>내보내기</b>로 파일 1개(.json)를 저장합니다. 사진은 기본 「정보만」, 「원본 이미지까지 포함」을 켜면 원본까지 담깁니다.', m:['btn',{top:'통합 백업',label:'⬇ 선택 자료 내보내기'}]},
+  {t:'backup', title:'복원하기', desc:'백업 파일과 <b>비밀번호</b>로 <b>파일 읽기</b> → <b>덮어쓰기/병합</b> → <b>복원</b>. 끝.', m:['fields',{top:'통합 복원',rows:[['파일','텐아르백업_…json',false],['비밀번호','••••••',true]]}]}
+];
+
+var i=0;
+function toolOf(id){ for(var k=0;k<TOOLS.length;k++) if(TOOLS[k].id===id) return TOOLS[k]; return TOOLS[0]; }
+function toolSteps(id){ return STEPS.filter(function(s){return s.t===id;}); }
+function firstIndexOfTool(id){ for(var k=0;k<STEPS.length;k++) if(STEPS[k].t===id) return k; return 0; }
+
+function renderChips(){
+  var cur=STEPS[i].t, h='';
+  TOOLS.forEach(function(T){
+    var done=firstIndexOfTool(T.id)+toolSteps(T.id).length-1 < i;
+    h+='<div class="chip'+(T.id===cur?' on':'')+'" onclick="jump(\''+T.id+'\')">'+T.emoji+' '+T.name+(done?' <span class="done">✓</span>':'')+'</div>';
+  });
+  document.getElementById('chips').innerHTML=h;
+}
+function render(){
+  var s=STEPS[i], T=toolOf(s.t);
+  document.getElementById('badge').innerHTML='<span class="em">'+T.emoji+'</span> '+T.name;
+  document.getElementById('screen').innerHTML=mk(s.m[0],s.m[1]);
+  document.getElementById('stepTitle').innerHTML=s.title;
+  document.getElementById('stepDesc').innerHTML=s.desc;
+  var link=document.getElementById('openLink'); link.href=T.url;
+  // 진행 표시
+  var steps=toolSteps(T.id), pos=i-firstIndexOfTool(T.id)+1;
+  document.getElementById('mToolStep').innerHTML='<b>'+T.name+'</b> '+pos+' / '+steps.length+' 단계';
+  document.getElementById('mAll').innerHTML='전체 '+(i+1)+' / '+STEPS.length;
+  document.getElementById('barFill').style.width=((i+1)/STEPS.length*100)+'%';
+  document.getElementById('btnPrev').disabled=(i===0);
+  var next=document.getElementById('btnNext');
+  next.textContent=(i===STEPS.length-1)?'처음으로 ↺':'다음 ›';
+  renderChips();
+  window.scrollTo(0,0);
+}
+window.go=function(d){ if(d>0 && i===STEPS.length-1){ i=0; render(); return; } i=Math.min(STEPS.length-1,Math.max(0,i+d)); render(); };
+window.jump=function(id){ i=firstIndexOfTool(id); render(); };
+render();
+})();
+</script>
 </body>
 </html>
