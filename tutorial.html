@@ -1,0 +1,209 @@
+<!-- tutorial.html (v1) · 저장: 2026-12-29 17:03 KST · [v1·요청] 처음 사용자·필요 사용자를 위한 따라하기 튜터리얼 신규 페이지. 전체 도구(실측조사·청취조사·지도·KOSIS 생산량 조회·논벼 이삭수 계산기·사진 지도·통합 백업/복원)를 도구별 접기 카드로 안내. 각 카드: 무엇을 하나 1줄 + 따라하기 단계 + 팁 + 「도구 열기」 버튼. 운영매뉴얼(manual.html)은 참고용으로 하단 연결. 각 도구 파일 무수정, 신규 1개. 홈(index.html)에 바로가기 추가. -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>텐아르 · 처음 사용 튜터리얼</title>
+<style>
+  :root{ --bg:#0f1512; --card:#172220; --line:#28403a; --txt:#e8f0ec; --hint:#8aa39a; --grn:#2e7d52; --grn2:#1f5132; --gold:#e6b955; --blue:#2563eb; }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body{ margin:0; background:var(--bg); color:var(--txt); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; font-size:15px; line-height:1.6; padding-bottom:48px; }
+  header{ background:var(--grn2); padding:14px 16px; display:flex; align-items:center; gap:10px; position:sticky; top:0; z-index:10; }
+  header .ttl{ font-size:17px; font-weight:800; }
+  header a.home{ margin-left:auto; color:#cfe8da; text-decoration:none; font-size:13px; font-weight:700; border:1px solid #3c6b53; padding:5px 10px; border-radius:9px; }
+  .wrap{ max-width:720px; margin:0 auto; padding:14px; }
+  .intro{ color:var(--hint); font-size:13px; margin:2px 2px 14px; line-height:1.6; }
+  .quick{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:16px; }
+  .quick h2{ margin:0 0 8px; font-size:15px; font-weight:800; }
+  .quick ol{ margin:6px 0 0; padding-left:20px; }
+  .quick li{ margin:3px 0; }
+  .quick .flow{ color:var(--gold); font-weight:700; }
+  details.tool{ background:var(--card); border:1px solid var(--line); border-radius:14px; margin-bottom:12px; overflow:hidden; }
+  details.tool>summary{ list-style:none; cursor:pointer; padding:14px; display:flex; align-items:center; gap:11px; }
+  details.tool>summary::-webkit-details-marker{ display:none; }
+  .t-emoji{ font-size:22px; flex:0 0 auto; width:26px; text-align:center; }
+  .t-head{ flex:1 1 auto; min-width:0; }
+  .t-name{ font-weight:800; font-size:15px; }
+  .t-what{ color:var(--hint); font-size:12px; margin-top:1px; }
+  .t-chev{ color:var(--hint); font-size:13px; flex:0 0 auto; transition:transform .15s; }
+  details.tool[open] .t-chev{ transform:rotate(90deg); }
+  .t-body{ padding:0 14px 14px; border-top:1px solid var(--line); }
+  .t-body h3{ font-size:13px; color:var(--gold); margin:12px 0 5px; font-weight:800; }
+  .t-body ol{ margin:0; padding-left:20px; }
+  .t-body ol li{ margin:4px 0; }
+  .t-body .tip{ background:#0d1512; border:1px solid var(--line); border-radius:10px; padding:9px 11px; font-size:12.5px; color:#cfe0d8; margin-top:10px; }
+  .t-body .tip b{ color:var(--gold); }
+  a.open{ display:inline-block; margin-top:13px; padding:10px 14px; border-radius:11px; background:var(--grn); color:#fff; font-size:14px; font-weight:800; text-decoration:none; }
+  .foot{ color:var(--hint); font-size:12.5px; margin-top:18px; line-height:1.7; text-align:center; }
+  .foot a{ color:#8fd3ad; font-weight:700; text-decoration:none; }
+</style>
+</head>
+<body>
+<header>
+  <span class="ttl">📚 처음 사용 튜터리얼</span>
+  <a class="home" href="./index.html">홈</a>
+</header>
+<div class="wrap">
+
+  <p class="intro">텐아르를 처음 쓰거나 다시 익힐 때 보세요. 도구를 눌러 펼치면 따라하기 단계가 나옵니다. 각 단계 끝의 「도구 열기」로 바로 실행할 수 있습니다.</p>
+
+  <div class="quick">
+    <h2>⚡ 3분 요약</h2>
+    <ol>
+      <li><b>실측조사</b>: <span class="flow">작물 선택 → 포구 면적·무게 입력 → 10a당 생산량 자동 산출</span></li>
+      <li><b>청취조사</b>: <span class="flow">작물·재배면적 입력 → 단수·조사자료 입력 → 생산량 산출</span></li>
+      <li><b>지도</b>: <span class="flow">주소·현위치로 이동 → 핀 저장 → 실측·청취 조사표와 연동</span></li>
+      <li>끝나면 각 도구에서 <b>저장</b>하고, 가끔 <b>통합 백업</b>으로 한 번에 보관하세요.</li>
+    </ol>
+  </div>
+
+  <!-- 실측조사 -->
+  <details class="tool">
+    <summary>
+      <span class="t-emoji">🎯</span>
+      <span class="t-head"><div class="t-name">실측조사 (실측계산기)</div><div class="t-what">현장에서 직접 재서 10a당 생산량을 계산</div></span>
+      <span class="t-chev">›</span>
+    </summary>
+    <div class="t-body">
+      <h3>따라하기</h3>
+      <ol>
+        <li><b>① 공통사항</b>: 작물을 고르고 주소·포구 번호를 입력합니다.</li>
+        <li><b>② AB포구</b>: A포구·B포구의 면적과 무게를 각각 입력합니다.</li>
+        <li><b>③ 계통추출</b>: 포기 수를 세어 입력하면 추출 값이 계산됩니다.</li>
+        <li><b>④ 실측생산량</b>: 10a당 생산량이 자동으로 나옵니다.</li>
+        <li>화면 아래 <b>저장</b>으로 보관합니다. 다음에 <b>불러오기</b>로 다시 엽니다.</li>
+      </ol>
+      <div class="tip"><b>팁</b> · 입력하는 동안 자동 임시저장됩니다. 지도에서 넘어오면 주소·연락처가 자동으로 채워집니다.</div>
+      <a class="open" href="https://ubaldos00-ship-it.github.io/home/tonghab.html" target="_blank" rel="noopener">도구 열기 ›</a>
+    </div>
+  </details>
+
+  <!-- 청취조사 -->
+  <details class="tool">
+    <summary>
+      <span class="t-emoji">🎙️</span>
+      <span class="t-head"><div class="t-name">청취조사 (청취계산기)</div><div class="t-what">농가에게 물어본 값으로 생산량을 계산</div></span>
+      <span class="t-chev">›</span>
+    </summary>
+    <div class="t-body">
+      <h3>따라하기</h3>
+      <ol>
+        <li><b>① 공통사항</b>: 작물과 재배면적을 입력합니다.</li>
+        <li><b>② 단수</b>: 단당 생산량을 입력합니다.</li>
+        <li><b>③ 조사자료A</b>: 「행 추가」로 줄을 늘리며 값을 적습니다.</li>
+        <li><b>④ 조사자료H</b>: 같은 방식으로 행을 추가해 입력합니다.</li>
+        <li>끝나면 <b>저장</b>합니다. 고추·참깨·과수도 여기서 계산합니다.</li>
+      </ol>
+      <div class="tip"><b>팁</b> · 위쪽 「지역별 참고 그래프」로 내 값이 평년과 맞는지 바로 비교할 수 있습니다.</div>
+      <a class="open" href="https://ubaldos00-ship-it.github.io/home/chungchi.html" target="_blank" rel="noopener">도구 열기 ›</a>
+    </div>
+  </details>
+
+  <!-- 지도 -->
+  <details class="tool">
+    <summary>
+      <span class="t-emoji">🗺️</span>
+      <span class="t-head"><div class="t-name">지도</div><div class="t-what">위치 찾기·핀 저장·조사표 연동·재배면적</div></span>
+      <span class="t-chev">›</span>
+    </summary>
+    <div class="t-body">
+      <h3>따라하기</h3>
+      <ol>
+        <li>주소를 검색하거나 <b>현위치</b> 버튼으로 지도를 이동합니다.</li>
+        <li>조사할 곳을 길게 눌러 <b>핀</b>을 만들고 즐겨찾기로 저장합니다.</li>
+        <li>핀에서 <b>실측·청취 조사표 연동</b>을 누르면 주소·연락처가 조사표로 넘어갑니다.</li>
+        <li><b>재배면적(조사구)</b> 도구로 밭 경계를 그려 면적을 잽니다.</li>
+        <li>답례품 대상은 지도 자료에서 자동으로 묶여 정리됩니다.</li>
+      </ol>
+      <div class="tip"><b>팁</b> · 땅 경계·지번은 지적 레이어로 확인합니다. 조사구와 핀은 기기에 암호화되어 보관됩니다.</div>
+      <a class="open" href="https://ubaldos00-ship-it.github.io/home/map_libre.html" target="_blank" rel="noopener">도구 열기 ›</a>
+    </div>
+  </details>
+
+  <!-- KOSIS 생산량 조회 -->
+  <details class="tool">
+    <summary>
+      <span class="t-emoji">📈</span>
+      <span class="t-head"><div class="t-name">KOSIS 생산량 조회</div><div class="t-what">작물·지역·연도별 공식 생산량 비교</div></span>
+      <span class="t-chev">›</span>
+    </summary>
+    <div class="t-body">
+      <h3>따라하기</h3>
+      <ol>
+        <li><b>작물</b>을 고릅니다.</li>
+        <li><b>지역</b>을 고릅니다.</li>
+        <li><b>연도별 그래프·표</b>로 10a당 생산량을 비교합니다.</li>
+      </ol>
+      <div class="tip"><b>팁</b> · 보고서에 넣을 생산량은 여기 KOSIS 값으로 맞춥니다. 전년·평년과 내 조사값을 나란히 봅니다.</div>
+      <a class="open" href="https://ubaldos00-ship-it.github.io/home/kosis_graph.html" target="_blank" rel="noopener">도구 열기 ›</a>
+    </div>
+  </details>
+
+  <!-- 논벼 이삭수 계산기 -->
+  <details class="tool">
+    <summary>
+      <span class="t-emoji">🌾</span>
+      <span class="t-head"><div class="t-name">논벼 이삭 수 계산기</div><div class="t-what">이삭 수로 논벼 생산량을 가늠</div></span>
+      <span class="t-chev">›</span>
+    </summary>
+    <div class="t-body">
+      <h3>따라하기</h3>
+      <ol>
+        <li>표본의 <b>이삭 수</b>를 세어 입력합니다.</li>
+        <li>필요한 값을 채우면 단수·생산량이 계산됩니다.</li>
+        <li><b>저장</b>으로 보관하고 <b>불러오기</b>로 다시 엽니다.</li>
+      </ol>
+      <div class="tip"><b>팁</b> · 실측조사와 함께 쓰면 논벼 값을 교차 확인할 수 있습니다.</div>
+      <a class="open" href="https://ubaldos00-ship-it.github.io/home/jusu.html" target="_blank" rel="noopener">도구 열기 ›</a>
+    </div>
+  </details>
+
+  <!-- 사진 지도 -->
+  <details class="tool">
+    <summary>
+      <span class="t-emoji">📷</span>
+      <span class="t-head"><div class="t-name">사진 지도</div><div class="t-what">현장 사진을 위치와 함께 모아 보기</div></span>
+      <span class="t-chev">›</span>
+    </summary>
+    <div class="t-body">
+      <h3>따라하기</h3>
+      <ol>
+        <li><b>사진 등록</b>으로 현장 사진을 올립니다.</li>
+        <li>작물·메모를 적습니다. 위치는 사진에서 자동으로 읽습니다.</li>
+        <li>지도에서 <b>썸네일</b>로, 아래 <b>갤러리</b>로 모아 봅니다.</li>
+      </ol>
+      <div class="tip"><b>팁</b> · 사진은 기기 안(사진방)에 저장됩니다. 통합 백업에서 정보만 또는 원본까지 보관할 수 있습니다.</div>
+      <a class="open" href="https://ubaldos00-ship-it.github.io/home/photo_map.html" target="_blank" rel="noopener">도구 열기 ›</a>
+    </div>
+  </details>
+
+  <!-- 통합 백업 -->
+  <details class="tool">
+    <summary>
+      <span class="t-emoji">📦</span>
+      <span class="t-head"><div class="t-name">통합 백업 / 복원</div><div class="t-what">여러 도구 자료를 한 파일로 보관·되돌리기</div></span>
+      <span class="t-chev">›</span>
+    </summary>
+    <div class="t-body">
+      <h3>백업하기</h3>
+      <ol>
+        <li>담을 <b>카테고리</b>를 고릅니다(실측·청취·지도·이삭계산기·사진).</li>
+        <li><b>비밀번호</b>를 정합니다. 다른 기기에서 복원할 때 씁니다.</li>
+        <li><b>내보내기</b>로 파일 1개(.json)를 저장합니다.</li>
+      </ol>
+      <h3>복원하기</h3>
+      <ol>
+        <li>백업 파일을 고르고 <b>비밀번호</b>를 넣어 <b>파일 읽기</b>를 누릅니다.</li>
+        <li><b>덮어쓰기</b> 또는 <b>병합</b>을 고른 뒤 <b>복원</b>합니다.</li>
+      </ol>
+      <div class="tip"><b>주의</b> · 비밀번호를 잊으면 백업 파일을 되돌릴 수 없습니다. 안전하게 보관하세요. 사진은 기본 「정보만」이고, 「원본 이미지까지 포함」을 켜면 사진 원본까지 담깁니다.</div>
+      <a class="open" href="https://ubaldos00-ship-it.github.io/home/backup.html" target="_blank" rel="noopener">도구 열기 ›</a>
+    </div>
+  </details>
+
+  <p class="foot">더 자세한 설명이 필요하면 <a href="manual.html" target="_blank" rel="noopener">📖 운영매뉴얼</a>을 보세요.</p>
+
+</div>
+</body>
+</html>
